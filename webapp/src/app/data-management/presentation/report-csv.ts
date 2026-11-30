@@ -1,13 +1,12 @@
-import { DailyBreakdown } from '../domain/model/report-calculator';
-import { Report } from '../domain/model/report.entity';
+import { Report, ReportDay } from '../domain/model/report.entity';
 
 const escape = (value: unknown): string => {
   const text = value === null || value === undefined ? '' : String(value);
   return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
-/** CSV del reporte: desglose por día y una fila TOTAL con el resumen. */
-export function reportToCsv(report: Report, days: DailyBreakdown[]): string {
+/** CSV del reporte armado en el navegador con los `days` y el `summary` que devuelve la API. */
+export function reportToCsv(report: Report, days: ReportDay[]): string {
   const s = report.summary;
   const header = ['fecha', 'lecturas', 'asistencia_pct', 'accesos_concedidos', 'accesos_denegados', 'hora_pico', 'lectores_con_incidencias'];
   const rows = days.map((d) => [d.date, d.readings, d.attendanceRate ?? '', d.accessGranted, d.accessDenied, '', '']);

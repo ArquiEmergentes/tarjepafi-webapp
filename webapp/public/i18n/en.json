@@ -455,9 +455,7 @@
   "dashboard": {
     "title": "Dashboard",
     "subtitle": "Operational summary of the San Miguel Campus for the current day (simulated time).",
-    "live": "Live data · {{time}}",
-    "refresh": "Refresh",
-    "pendingShort": "{{count}} pend.",
+    "live": "Live · campus time {{time}}",
     "hourTooltip": "{{hour}}:00 · {{count}} taps",
     "kpis": {
       "attendance": "Today's attendance",
@@ -465,15 +463,12 @@
       "access": "Access granted today",
       "accessCaption": "{{denied}} access denied",
       "readers": "Readers online",
-      "readersCaption": "{{count}} offline",
+      "readersCaption": "{{count}} offline · {{incidents}} with incidents",
       "credentials": "Active credentials",
-      "credentialsCaption": "{{count}} blocked, lost or deactivated"
-    },
-    "sessions": {
-      "title": "Attendance by session",
-      "subtitle": "Students present or late over enrolled in today's classes",
-      "emptyTitle": "No classes today",
-      "emptyMessage": "When sessions are scheduled for the day they'll appear here."
+      "credentialsCaption": "{{count}} blocked, lost or deactivated",
+      "occupancy": "Campus occupancy",
+      "occupancyCaption": "People inside according to {{space}}",
+      "occupancyFull": "{{space}} is at full capacity"
     },
     "readers": {
       "title": "IoT reader status",
@@ -500,6 +495,12 @@
       "event": "Event",
       "location": "Location",
       "outcome": "Outcome"
+    },
+    "attendance": {
+      "title": "Today attendance by status",
+      "subtitle": "{{total}} student marks, by the last record of each one.",
+      "emptyTitle": "No marks today yet",
+      "emptyMessage": "Marks will show up when students tap their card in class."
     }
   },
   "reports": {
@@ -523,7 +524,7 @@
     "backToList": "Back to reports",
     "generate": {
       "title": "Generate report",
-      "hint": "Choose the type and adjust the period if needed. The summary is calculated from the data records (dataRecords).",
+      "hint": "Choose the type. You can leave the dates empty: the server uses the week, month or term that contains today by the campus time.",
       "submit": "Generate"
     },
     "fields": {
@@ -567,7 +568,7 @@
       }
     },
     "errors": {
-      "INVALID_PERIOD": "The period isn't valid."
+      "BOTH_DATES": "Fill in both dates or leave both empty."
     }
   },
   "tap": {
@@ -897,6 +898,10 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled",
       "FORFEITED": "Released"
+    },
+    "reading": {
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected"
     }
   },
   "errors": {

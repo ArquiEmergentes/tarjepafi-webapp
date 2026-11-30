@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'brand';
 export type BadgeKind =
   | 'credential' | 'reader' | 'session' | 'attendance' | 'decision' | 'user' | 'report'
-  | 'enrollment' | 'shift' | 'incident' | 'outcome' | 'role' | 'space' | 'reservation';
+  | 'enrollment' | 'shift' | 'incident' | 'outcome' | 'role' | 'space' | 'reservation' | 'reading';
 
 export interface BadgeStyle { tone: BadgeTone; icon: string }
 
@@ -79,6 +79,10 @@ const STYLES: Record<BadgeKind, Record<string, BadgeStyle>> = {
     AVAILABLE: { tone: 'success', icon: 'check_circle' },
     MAINTENANCE: { tone: 'warning', icon: 'build' },
     OCCUPIED: { tone: 'info', icon: 'person_pin_circle' },
+  },
+  reading: {
+    ACCEPTED: { tone: 'success', icon: 'check_circle' },
+    REJECTED: { tone: 'error', icon: 'cancel' },
   },
   reservation: {
     CONFIRMED: { tone: 'info', icon: 'event_available' },

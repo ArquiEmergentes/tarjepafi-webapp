@@ -455,9 +455,7 @@
   "dashboard": {
     "title": "Dashboard",
     "subtitle": "Resumen operativo de la Sede San Miguel para el día actual (hora simulada).",
-    "live": "Datos en vivo · {{time}}",
-    "refresh": "Actualizar",
-    "pendingShort": "{{count}} pend.",
+    "live": "En vivo · hora del campus {{time}}",
     "hourTooltip": "{{hour}}:00 · {{count}} lecturas",
     "kpis": {
       "attendance": "Asistencia del día",
@@ -465,15 +463,12 @@
       "access": "Accesos concedidos hoy",
       "accessCaption": "{{denied}} accesos denegados",
       "readers": "Lectores en línea",
-      "readersCaption": "{{count}} sin conexión",
+      "readersCaption": "{{count}} sin conexión · {{incidents}} con incidencias",
       "credentials": "Credenciales activas",
-      "credentialsCaption": "{{count}} bloqueadas, perdidas o desactivadas"
-    },
-    "sessions": {
-      "title": "Asistencia por sesión",
-      "subtitle": "Estudiantes presentes o tarde sobre matriculados en las clases de hoy",
-      "emptyTitle": "No hay clases hoy",
-      "emptyMessage": "Cuando haya sesiones programadas para el día aparecerán aquí."
+      "credentialsCaption": "{{count}} bloqueadas, perdidas o desactivadas",
+      "occupancy": "Ocupación del campus",
+      "occupancyCaption": "Personas dentro según {{space}}",
+      "occupancyFull": "Aforo completo en {{space}}"
     },
     "readers": {
       "title": "Estado de lectores IoT",
@@ -500,6 +495,12 @@
       "event": "Evento",
       "location": "Ubicación",
       "outcome": "Resultado"
+    },
+    "attendance": {
+      "title": "Asistencia de hoy por estado",
+      "subtitle": "{{total}} marcas de estudiantes, según el último registro de cada una.",
+      "emptyTitle": "Aún no hay marcas hoy",
+      "emptyMessage": "Las marcas aparecerán cuando los estudiantes pasen su tarjeta en clase."
     }
   },
   "reports": {
@@ -523,7 +524,7 @@
     "backToList": "Volver a reportes",
     "generate": {
       "title": "Generar reporte",
-      "hint": "Elige el tipo y ajusta el periodo si lo necesitas. El resumen se calcula desde los registros de datos (dataRecords).",
+      "hint": "Elige el tipo. Puedes dejar las fechas vacías: el servidor usa la semana, el mes o el ciclo que contiene hoy según la hora del campus.",
       "submit": "Generar"
     },
     "fields": {
@@ -567,7 +568,7 @@
       }
     },
     "errors": {
-      "INVALID_PERIOD": "El periodo no es válido."
+      "BOTH_DATES": "Completa ambas fechas o deja las dos vacías."
     }
   },
   "tap": {
@@ -897,6 +898,10 @@
       "COMPLETED": "Completada",
       "CANCELLED": "Cancelada",
       "FORFEITED": "Liberada"
+    },
+    "reading": {
+      "ACCEPTED": "Aceptada",
+      "REJECTED": "Rechazada"
     }
   },
   "errors": {
