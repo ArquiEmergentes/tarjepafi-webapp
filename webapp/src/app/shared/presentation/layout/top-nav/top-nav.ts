@@ -12,10 +12,13 @@ import { LanguageService } from '../../../application/language.service';
 import { SimulatedClock } from '../../../application/simulated-clock.service';
 import { NOTIFICATION_SOURCES } from '../../../application/notification.port';
 import { toDisplayDate } from '../../../domain/date-time';
+import { ClockControl } from '../../components/clock-control/clock-control';
 
 @Component({
   selector: 'tp-top-nav',
-  imports: [DatePipe, RouterLink, MatIconModule, MatMenuModule, MatButtonModule, MatBadgeModule, MatTooltipModule, TranslatePipe],
+  imports: [
+    DatePipe, RouterLink, MatIconModule, MatMenuModule, MatButtonModule, MatBadgeModule, MatTooltipModule, TranslatePipe, ClockControl,
+  ],
   template: `
     <div class="left">
       <span class="chip">
@@ -23,16 +26,22 @@ import { toDisplayDate } from '../../../domain/date-time';
         {{ 'header.campus' | translate }}
       </span>
       @if (isAdmin()) {
-        <a class="chip chip--clock" routerLink="/admin/simulator" [matTooltip]="'header.clockHint' | translate">
+        <button type="button" class="chip chip--clock" [matMenuTriggerFor]="clockMenu" [matTooltip]="'header.clockHint' | translate">
           <mat-icon>schedule</mat-icon>
           <span class="clock-label">{{ 'header.simulatedTime' | translate }}</span>
-          <strong>{{ now() | date: 'EEE d MMM · HH:mm' : 'UTC' : lang.locale() }}</strong>
-        </a>
+          <strong>{{ now() ? (now() | date: 'EEE d MMM · HH:mm' : 'UTC' : lang.locale()) : '—' }}</strong>
+          <mat-icon>expand_more</mat-icon>
+        </button>
+        <mat-menu #clockMenu="matMenu" class="tp-menu">
+          <ng-template matMenuContent>
+            <tp-clock-control />
+          </ng-template>
+        </mat-menu>
       } @else {
         <span class="chip chip--clock">
           <mat-icon>schedule</mat-icon>
           <span class="clock-label">{{ 'header.simulatedTime' | translate }}</span>
-          <strong>{{ now() | date: 'EEE d MMM · HH:mm' : 'UTC' : lang.locale() }}</strong>
+          <strong>{{ now() ? (now() | date: 'EEE d MMM · HH:mm' : 'UTC' : lang.locale()) : '—' }}</strong>
         </span>
       }
     </div>
@@ -92,7 +101,8 @@ import { toDisplayDate } from '../../../domain/date-time';
     .chip mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--tp-muted); }
     .chip--clock { background: var(--tp-brand-light); border-color: transparent; color: var(--tp-cyan-text); font-weight: 500; }
     .chip--clock mat-icon { color: var(--tp-cyan-text); }
-    a.chip--clock:hover { text-decoration: none; filter: brightness(0.97); }
+    button.chip--clock { cursor: pointer; font-family: inherit; }
+    button.chip--clock:hover { filter: brightness(0.97); }
     .clock-label { font-size: 12px; }
     .lang { display: inline-flex; padding: 2px; border: 1px solid var(--tp-border); border-radius: 8px; }
     .lang button { border: 0; background: transparent; height: 30px; min-width: 36px; border-radius: 6px; font: 600 12px var(--tp-font-ui);

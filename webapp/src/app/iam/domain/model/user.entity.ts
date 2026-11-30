@@ -33,11 +33,6 @@ export class User {
     this.updatedAt = props.updatedAt;
   }
 
-  /** Solo las cuentas ACTIVE pueden iniciar sesión. */
-  isEnabled(): boolean {
-    return this.status === 'ACTIVE';
-  }
-
   hasRole(...roles: UserRole[]): boolean {
     return roles.includes(this.role);
   }

@@ -1,5 +1,4 @@
 export const environment = {
-  apiBaseUrl: 'http://localhost:3000/api/v1',
-  /** Hora simulada con la que arranca la demo (miércoles de la semana de datos simulados). */
-  initialSimulatedTime: '2026-10-07T09:50:00',
+  /** API de TarjePAFI desplegada en Azure (el backend es la fuente de verdad). */
+  apiBaseUrl: 'https://tarjepafi-api-pafi7k2.azurewebsites.net/api/v1',
 };

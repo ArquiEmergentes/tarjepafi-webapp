@@ -39,7 +39,6 @@
     "mySessions": "My sessions",
     "myAttendance": "My teaching attendance",
     "myMeetings": "My meetings",
-    "comingSoon": "My portal",
     "collapse": "Collapse menu",
     "sections": {
       "overview": "Overview",
@@ -47,14 +46,13 @@
       "iot": "IoT infrastructure",
       "data": "Data",
       "teaching": "Teaching",
-      "account": "Account",
-      "portal": "Portal"
+      "account": "Account"
     }
   },
   "header": {
     "campus": "San Miguel Campus",
-    "simulatedTime": "Simulated time",
-    "clockHint": "Change it from the NFC simulator",
+    "simulatedTime": "Campus time",
+    "clockHint": "Move the campus time",
     "language": "Language",
     "notifications": "Notifications",
     "noNotifications": "You have no new notifications."
@@ -82,7 +80,8 @@
       "INVALID_CREDENTIALS": "Incorrect email or password.",
       "ACCOUNT_DISABLED": "Your account is not enabled. Contact the administrator.",
       "NETWORK": "We couldn't reach the server. Check that the API is running and try again."
-    }
+    },
+    "sessionExpired": "Your session expired. Sign in again."
   },
   "profile": {
     "title": "My profile",
@@ -92,19 +91,7 @@
     "status": "Account status",
     "email": "Email",
     "createdAt": "Account created",
-    "campus": "Campus",
-    "credential": "My credential",
-    "cardUid": "Card UID",
-    "cardStatus": "Card status",
-    "issuedAt": "Issued",
-    "lastUsed": "Last used",
-    "inactiveCard": "Your card isn't active. Visit university services to sort it out.",
-    "noCardTitle": "You don't have a card assigned",
-    "noCardMessage": "Visit university services to get your credential."
-  },
-  "comingSoon": {
-    "title": "Your portal will be available soon",
-    "message": "Hi, {{name}}. We're preparing your TarjePAFI portal. In the meantime, your credential keeps working on campus readers."
+    "campus": "Campus"
   },
   "accessDenied": {
     "title": "Access denied",
@@ -137,7 +124,13 @@
       "role": "User type",
       "status": "Status",
       "searchPlaceholder": "Name, code, email or UID",
-      "roles": { "ALL": "All", "STUDENT": "Students", "TEACHER": "Teachers", "STAFF": "Staff", "UNLINKED": "No holder" }
+      "roles": {
+        "ALL": "All",
+        "STUDENT": "Students",
+        "TEACHER": "Teachers",
+        "STAFF": "Staff",
+        "UNLINKED": "No holder"
+      }
     },
     "columns": {
       "holder": "User",
@@ -243,13 +236,19 @@
       "rule": "This card's exceptions are applied first; if a space has no exception, the space's allowed roles are used.",
       "space": "Space",
       "effect": "Exception",
-      "effects": { "ALLOW": "Allow", "DENY": "Deny" },
+      "effects": {
+        "ALLOW": "Allow",
+        "DENY": "Deny"
+      },
       "add": "Save exception",
       "unlinkedNote": "The card has no holder: without an exception, no space grants access by role.",
       "allowedRoles": "Allowed roles",
       "exception": "Card exception",
       "effective": "Effective access",
-      "basis": { "EXCEPTION": "by exception", "ROLE": "by role" },
+      "basis": {
+        "EXCEPTION": "by exception",
+        "ROLE": "by role"
+      },
       "remove": "Remove exception",
       "removeTitle": "Remove exception",
       "removeMessage": "Access to {{space}} will depend on the space's allowed roles again.",
@@ -332,7 +331,10 @@
       "DOOR_READER": "Door reader",
       "DESK_READER": "Desk reader"
     },
-    "modes": { "ATTENDANCE": "Attendance", "ACCESS_CONTROL": "Access control" },
+    "modes": {
+      "ATTENDANCE": "Attendance",
+      "ACCESS_CONTROL": "Access control"
+    },
     "fields": {
       "id": "Reader ID",
       "name": "Name",
@@ -429,7 +431,10 @@
       "notFoundMessage": "The link may be wrong or the reader may no longer exist.",
       "backToList": "Back to readers"
     },
-    "signal": { "weak": "Weak signal", "good": "Stable signal" },
+    "signal": {
+      "weak": "Weak signal",
+      "good": "Stable signal"
+    },
     "telemetry": {
       "title": "Recent telemetry",
       "subtitle": "Signal strength (dBm) · last {{count}} samples",
@@ -537,8 +542,16 @@
       "hint": "Choose the type and adjust the period if needed. The summary is calculated from the data records (dataRecords).",
       "submit": "Generate"
     },
-    "fields": { "type": "Report type", "start": "From", "end": "To" },
-    "types": { "WEEKLY": "Weekly", "MONTHLY": "Monthly", "SEMESTER": "Semester" },
+    "fields": {
+      "type": "Report type",
+      "start": "From",
+      "end": "To"
+    },
+    "types": {
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "SEMESTER": "Semester"
+    },
     "columns": {
       "period": "Period",
       "status": "Status",
@@ -560,10 +573,18 @@
       "readings": "Taps"
     },
     "states": {
-      "GENERATING": { "title": "Generating the report", "message": "We're calculating the summary. Refresh in a few seconds." },
-      "ERROR": { "title": "The report couldn't be generated", "message": "An error occurred while reading the records. Generate the report again." }
+      "GENERATING": {
+        "title": "Generating the report",
+        "message": "We're calculating the summary. Refresh in a few seconds."
+      },
+      "ERROR": {
+        "title": "The report couldn't be generated",
+        "message": "An error occurred while reading the records. Generate the report again."
+      }
     },
-    "errors": { "INVALID_PERIOD": "The period isn't valid." }
+    "errors": {
+      "INVALID_PERIOD": "The period isn't valid."
+    }
   },
   "tap": {
     "readerOutOfService": "Reader out of service",
@@ -629,7 +650,9 @@
       "staffExit": "Staff at exit",
       "unknownCard": "Unregistered card"
     },
-    "screen": { "idle": "Hold your card near the reader" },
+    "screen": {
+      "idle": "Hold your card near the reader"
+    },
     "duplicateNote": "Event {{id}} was already processed",
     "replayed": "Event {{id}} was resent.",
     "connectivity": {
@@ -688,7 +711,11 @@
       "decision": "Decision",
       "reason": "Reason"
     },
-    "types": { "CAMPUS_ENTRY": "Campus entry", "CAMPUS_EXIT": "Campus exit", "SPACE_ACCESS": "Space access" },
+    "types": {
+      "CAMPUS_ENTRY": "Campus entry",
+      "CAMPUS_EXIT": "Campus exit",
+      "SPACE_ACCESS": "Space access"
+    },
     "reasons": {
       "NONE": "—",
       "CARD_NOT_REGISTERED": "Card not registered",
@@ -758,7 +785,11 @@
       "notFoundMessage": "It may not exist or it may not be one of your classes.",
       "backToList": "Back to my sessions"
     },
-    "sources": { "NFC": "NFC reader", "TEACHER_EDIT": "Teacher edit", "SYSTEM": "Automatic closing" },
+    "sources": {
+      "NFC": "NFC reader",
+      "TEACHER_EDIT": "Teacher edit",
+      "SYSTEM": "Automatic closing"
+    },
     "edit": {
       "title": "Edit attendance",
       "current": "Current status",
@@ -802,7 +833,12 @@
     }
   },
   "status": {
-    "credential": { "ACTIVE": "Active", "BLOCKED": "Blocked", "LOST": "Lost", "DEACTIVATED": "Deactivated" },
+    "credential": {
+      "ACTIVE": "Active",
+      "BLOCKED": "Blocked",
+      "LOST": "Lost",
+      "DEACTIVATED": "Deactivated"
+    },
     "reader": {
       "REGISTERED": "Registered",
       "ACTIVE": "Active",
@@ -811,16 +847,146 @@
       "DEGRADED": "Degraded",
       "MAINTENANCE": "Maintenance"
     },
-    "session": { "SCHEDULED": "Scheduled", "IN_PROGRESS": "In progress", "FINISHED": "Finished" },
-    "attendance": { "PENDING": "Pending", "PRESENT": "Present", "LATE": "Late", "ABSENT": "Absent" },
-    "decision": { "GRANTED": "Granted", "DENIED": "Denied" },
-    "user": { "ACTIVE": "Active", "INACTIVE": "Inactive", "SUSPENDED": "Suspended" },
-    "report": { "GENERATING": "Generating", "GENERATED": "Generated", "ERROR": "Error" },
-    "enrollment": { "COMPLETED": "Completed", "PENDING": "Pending" },
-    "shift": { "OPEN": "Open", "CLOSED": "Closed" },
-    "incident": { "OPEN": "Open", "RESOLVED": "Resolved" },
-    "outcome": { "ATTENDANCE": "Attendance", "ACCESS": "Access", "WORK_SHIFT": "Work shift", "REJECTED": "Rejected" },
-    "role": { "ADMIN": "Administrator", "TEACHER": "Teacher", "STUDENT": "Student", "STAFF": "Staff member" },
-    "space": { "AVAILABLE": "Available", "MAINTENANCE": "Maintenance" }
+    "session": {
+      "SCHEDULED": "Scheduled",
+      "IN_PROGRESS": "In progress",
+      "FINISHED": "Finished"
+    },
+    "attendance": {
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent",
+      "JUSTIFIED": "Justified"
+    },
+    "decision": {
+      "GRANTED": "Granted",
+      "DENIED": "Denied"
+    },
+    "user": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "SUSPENDED": "Suspended"
+    },
+    "report": {
+      "GENERATING": "Generating",
+      "GENERATED": "Generated",
+      "ERROR": "Error"
+    },
+    "enrollment": {
+      "COMPLETED": "Completed",
+      "PENDING": "Pending"
+    },
+    "shift": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "incident": {
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
+    "outcome": {
+      "ATTENDANCE": "Attendance",
+      "ACCESS": "Access",
+      "WORK_SHIFT": "Work shift",
+      "REJECTED": "Rejected",
+      "PENDING": "Processing"
+    },
+    "role": {
+      "ADMIN": "Administrator",
+      "TEACHER": "Teacher",
+      "STUDENT": "Student",
+      "STAFF": "Staff member"
+    },
+    "space": {
+      "AVAILABLE": "Available",
+      "MAINTENANCE": "Maintenance",
+      "OCCUPIED": "Occupied"
+    },
+    "reservation": {
+      "CONFIRMED": "Confirmed",
+      "CHECKED_IN": "In use",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "FORFEITED": "Released"
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Check the highlighted fields.",
+    "INVALID_EMAIL": "Enter a valid institutional email.",
+    "INVALID_CREDENTIALS": "Incorrect email or password.",
+    "INVALID_TOKEN": "Your session is no longer valid. Sign in again.",
+    "ACCOUNT_DISABLED": "Your account is not enabled. Contact the administrator.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in {{minutes}} minutes.",
+    "INVALID_CURSOR": "We couldn't continue the list. Reload the page.",
+    "INVALID_RANGE": "The start date must be before the end date.",
+    "HOLDER_NOT_FOUND": "We couldn't find a holder with that code.",
+    "CREDENTIAL_NOT_FOUND": "We couldn't find that credential.",
+    "NOTE_REQUIRED": "Enter a note to block the card.",
+    "ACTION_NOT_ALLOWED": "The current status doesn't allow this action.",
+    "HOLDER_HAS_ACTIVE_CARD": "The holder already has another active card.",
+    "ALREADY_LINKED": "The card is already linked to that holder.",
+    "ENROLLMENT_NOT_COMPLETED": "The student hasn't completed enrollment; the card can't be reactivated.",
+    "PERMISSION_NOT_FOUND": "The card has no exception for that space.",
+    "READER_ID_INVALID": "The ID must look like RDR-A-301.",
+    "READER_CONFIGURATION_INVALID": "The configuration is not valid. Check the highlighted fields.",
+    "READER_NOT_FOUND": "We couldn't find that reader.",
+    "READER_ID_TAKEN": "A reader with that ID already exists.",
+    "INCIDENT_NOT_FOUND": "We couldn't find that incident.",
+    "INCIDENT_ALREADY_RESOLVED": "The incident was already resolved.",
+    "TAP_EVENT_NOT_FOUND": "We couldn't find that tap.",
+    "INVALID_CARD_UID": "The UID is not valid. Use the format 04:3D:9B:12:8F.",
+    "SESSION_NOT_FOUND": "We couldn't find that session.",
+    "NOT_YOUR_SESSION": "This session is not yours.",
+    "SESSION_NOT_STARTED": "The session hasn't started yet.",
+    "NOTHING_TO_CONFIRM": "There are no pending marks to confirm.",
+    "STUDENT_NOT_ENROLLED": "The student is not enrolled in this class.",
+    "SPACE_NOT_FOUND": "We couldn't find that space.",
+    "SPACE_CODE_EXISTS": "A space with that code already exists.",
+    "INVALID_SPACE_TYPE": "The space type is not valid.",
+    "INVALID_CAPACITY": "Capacity must be greater than 0.",
+    "INVALID_ACCESS_POLICY": "The access policy is not valid.",
+    "INVALID_ROLE": "One of the roles is not valid.",
+    "INVALID_SPACE_STATUS": "The space status is not valid.",
+    "INVALID_TIME_SLOT": "Complete the time slot; the end must be after the start.",
+    "SPACE_NOT_RESERVABLE": "This space doesn't take reservations (or is under maintenance).",
+    "HOLDER_WITHOUT_ACTIVE_CREDENTIAL": "The holder doesn't have an active card.",
+    "ROLE_NOT_ALLOWED": "The space doesn't admit this holder's role.",
+    "SLOT_NOT_IN_FUTURE": "The time slot must be after the current campus time.",
+    "RESERVATION_OVERLAP": "That time slot overlaps another reservation.",
+    "INVALID_RESERVATION_STATE": "Only a confirmed reservation can be cancelled.",
+    "RESERVATION_NOT_FOUND": "We couldn't find that reservation.",
+    "INVALID_DATA_TYPE": "The data type is not valid.",
+    "INVALID_SOURCE_CONTEXT": "The data source is not valid.",
+    "INVALID_REPORT_TYPE": "The report type is not valid.",
+    "INVALID_PERIOD": "The period is not valid.",
+    "REPORT_NOT_FOUND": "We couldn't find that report.",
+    "FORBIDDEN": "Your role isn't allowed to do this.",
+    "NOT_FOUND": "We couldn't find what you were looking for.",
+    "CONFLICT": "The action couldn't be completed in the current state. Reload and try again.",
+    "NETWORK": "We couldn't reach the server. Check your connection and try again.",
+    "TIMEOUT": "The server took too long to answer. Try again.",
+    "UNKNOWN": "Something went wrong. Try again."
+  },
+  "connection": {
+    "connecting": "Connecting to the server…",
+    "coldStart": "The first answer can take up to a minute while the server starts.",
+    "unreachable": "We couldn't reach the server",
+    "unreachableHint": "It may be starting or offline. Try again in a few seconds."
+  },
+  "clock": {
+    "title": "Campus time",
+    "setTo": "Date and time",
+    "apply": "Apply",
+    "demoStart": "Demo start",
+    "offlineWarning": "A jump of more than a few minutes leaves readers OFFLINE until their next heartbeat (the Wokwi one sends one per minute). Wait until they are ACTIVE again before tapping a card, or move the clock in small steps.",
+    "moved": "Campus time: {{time}}.",
+    "movedBigJump": "Campus time: {{time}}. Readers may stay OFFLINE until their next heartbeat.",
+    "notSimulated": "The server clock follows real time and can't be moved.",
+    "realTime": "The server uses real time; it can't be moved."
+  },
+  "portalInfo": {
+    "greeting": "Hi, {{name}}",
+    "message": "Your TarjePAFI credential works on the campus readers. The web platform is for administration and teachers."
   }
 }

@@ -9,9 +9,16 @@ export const routes: Routes = [
     loadComponent: () => import('./iam/presentation/views/login/login').then((m) => m.LoginPage),
   },
   {
+    // Estudiante y Trabajador: sin vistas en la web, solo la pantalla informativa (fuera del layout).
+    path: 'portal',
+    canActivate: [authGuard, roleGuard('STUDENT', 'STAFF')],
+    title: 'TarjePAFI',
+    loadComponent: () => import('./iam/presentation/views/portal-info/portal-info').then((m) => m.PortalInfoPage),
+  },
+  {
     path: '',
     loadComponent: () => import('./shared/presentation/layout/shell/shell').then((m) => m.Shell),
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard('ADMIN', 'TEACHER')],
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
       {
@@ -53,11 +60,6 @@ export const routes: Routes = [
         path: 'teacher',
         canActivate: [roleGuard('TEACHER')],
         loadChildren: () => import('./academic-attendance/presentation/academic-attendance.routes').then((m) => m.TEACHER_ROUTES),
-      },
-      {
-        path: 'coming-soon',
-        canActivate: [roleGuard('STUDENT', 'STAFF')],
-        loadComponent: () => import('./shared/presentation/pages/coming-soon/coming-soon').then((m) => m.ComingSoonPage),
       },
       {
         path: 'profile',

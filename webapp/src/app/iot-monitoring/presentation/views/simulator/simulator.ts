@@ -13,7 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
-import { environment } from '../../../../../environments/environment';
+import { DEMO_CLOCK_START } from '../../../../shared/application/simulated-clock.service';
 import { CredentialDirectory } from '../../../../credentials/application/credential-directory.service';
 import { CardHolder } from '../../../../credentials/domain/model/card-holder.entity';
 import { Credential } from '../../../../credentials/domain/model/credential.entity';
@@ -155,7 +155,7 @@ export class SimulatorPage implements OnInit {
   }
 
   protected async resetClock(): Promise<void> {
-    await this.runClock(() => this.clockControl.moveTo(environment.initialSimulatedTime));
+    await this.runClock(() => this.clockControl.moveTo(DEMO_CLOCK_START));
   }
 
   private async runClock(action: () => Promise<void>): Promise<void> {

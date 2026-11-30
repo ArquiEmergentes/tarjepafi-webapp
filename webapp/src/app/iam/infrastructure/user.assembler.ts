@@ -1,8 +1,7 @@
-import { BaseAssembler } from '../../shared/infrastructure/base-assembler';
 import { User } from '../domain/model/user.entity';
 import { UserResource } from './user.resource';
 
-export class UserAssembler implements BaseAssembler<User, UserResource> {
+export class UserAssembler {
   toEntityFromResource(r: UserResource): User {
     return new User({
       id: r.id,
@@ -14,9 +13,5 @@ export class UserAssembler implements BaseAssembler<User, UserResource> {
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
     });
-  }
-
-  toResourceFromEntity(e: User): UserResource {
-    return { ...e.toProps() };
   }
 }

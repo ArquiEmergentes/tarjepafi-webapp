@@ -52,19 +52,14 @@ export const NAVIGATION: Record<SessionRole, NavSection[]> = {
     },
     { titleKey: 'nav.sections.account', items: [PROFILE] },
   ],
-  STUDENT: [
-    { titleKey: 'nav.sections.portal', items: [{ labelKey: 'nav.comingSoon', icon: 'hourglass_top', route: '/coming-soon' }] },
-    { titleKey: 'nav.sections.account', items: [PROFILE] },
-  ],
-  STAFF: [
-    { titleKey: 'nav.sections.portal', items: [{ labelKey: 'nav.comingSoon', icon: 'hourglass_top', route: '/coming-soon' }] },
-    { titleKey: 'nav.sections.account', items: [PROFILE] },
-  ],
+  // Sin vistas en la web: el backend no tiene rutas para ellos (ven la pantalla informativa `/portal`).
+  STUDENT: [],
+  STAFF: [],
 };
 
 export const HOME_BY_ROLE: Record<SessionRole, string> = {
   ADMIN: '/admin/dashboard',
   TEACHER: '/teacher/sessions',
-  STUDENT: '/coming-soon',
-  STAFF: '/coming-soon',
+  STUDENT: '/portal',
+  STAFF: '/portal',
 };

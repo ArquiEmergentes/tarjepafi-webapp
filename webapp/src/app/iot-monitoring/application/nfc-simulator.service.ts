@@ -178,23 +178,17 @@ export class NfcSimulator {
 }
 
 /**
- * Control de la hora simulada desde el simulador. Al adelantar el reloj, los lectores sanos envían su
- * heartbeat, se evalúa la conectividad y se cierran las sesiones vencidas.
+ * Control de la hora del campus desde el simulador: solo `PUT /simulation/clock`. Los heartbeats, la
+ * conectividad de los lectores y el cierre de sesiones los resuelve el backend. (Se reemplaza en la fase 3.)
  */
 @Injectable({ providedIn: 'root' })
 export class SimulationClockControl {
   private readonly clock = inject(SimulatedClock);
-  private readonly readers = inject(ReadersStore);
-  private readonly closing = inject(SessionClosingService);
 
   readonly now = this.clock.now;
 
   async moveTo(time: LocalDateTime): Promise<void> {
-    const previous = this.clock.now();
-    if (isAfter(time, previous)) await this.readers.heartbeatHealthyReaders(previous, time);
-    this.clock.set(time);
-    await this.readers.evaluateConnectivity();
-    await this.closing.closeDue();
+    await this.clock.moveTo(time);
   }
 
   advance(minutes: number): Promise<void> {

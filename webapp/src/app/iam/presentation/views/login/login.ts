@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -9,13 +9,17 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../shared/application/language.service';
+import { ApiProblem, errorMessageKey, errorMessageParams } from '../../../../shared/infrastructure/api-error';
+import { SESSION_EXPIRED_PARAM } from '../../../../shared/infrastructure/auth.interceptor';
 import { BrandLogo } from '../../../../shared/presentation/components/brand-logo/brand-logo';
 import { HOME_BY_ROLE } from '../../../../shared/presentation/layout/navigation';
-import { AuthStore, SignInError } from '../../../application/auth.store';
-import { EmailAddress } from '../../../domain/model/email-address';
+import { AuthStore } from '../../../application/auth.store';
 
-function institutionalEmail(control: AbstractControl<string>): ValidationErrors | null {
-  return !control.value || EmailAddress.isValid(control.value) ? null : { institutionalEmail: true };
+interface LoginAlert {
+  icon: string;
+  key: string;
+  params: Record<string, unknown>;
+  tone: 'error' | 'info';
 }
 
 @Component({
@@ -33,10 +37,10 @@ function institutionalEmail(control: AbstractControl<string>): ValidationErrors 
           <p class="tp-muted">{{ 'auth.subtitle' | translate }}</p>
         </div>
 
-        @if (error(); as e) {
-          <div class="alert" role="alert">
-            <mat-icon>{{ e === 'NETWORK' ? 'cloud_off' : 'error' }}</mat-icon>
-            <span>{{ 'auth.errors.' + e | translate }}</span>
+        @if (alert(); as a) {
+          <div class="alert" [class.alert--info]="a.tone === 'info'" role="alert">
+            <mat-icon>{{ a.icon }}</mat-icon>
+            <span>{{ a.key | translate: a.params }}</span>
           </div>
         }
 
@@ -46,8 +50,8 @@ function institutionalEmail(control: AbstractControl<string>): ValidationErrors 
             <input matInput type="email" formControlName="email" autocomplete="username" placeholder="usuario@upc.edu.pe" />
             @if (form.controls.email.hasError('required')) {
               <mat-error>{{ 'auth.errors.EMAIL_REQUIRED' | translate }}</mat-error>
-            } @else if (form.controls.email.hasError('institutionalEmail')) {
-              <mat-error>{{ 'auth.errors.INVALID_EMAIL' | translate }}</mat-error>
+            } @else if (form.controls.email.getError('server'); as key) {
+              <mat-error>{{ key | translate }}</mat-error>
             }
           </mat-form-field>
 
@@ -105,6 +109,8 @@ function institutionalEmail(control: AbstractControl<string>): ValidationErrors 
     .alert { display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px; border-radius: 8px; background: var(--tp-error-bg);
       border: 1px solid #fecaca; color: #991b1b; font-size: 14px; font-weight: 500; }
     .alert mat-icon { color: var(--tp-error); flex: none; }
+    .alert--info { background: var(--tp-info-bg); border-color: #bfdbfe; color: #1e40af; }
+    .alert--info mat-icon { color: var(--tp-info); }
     footer { display: flex; gap: 16px; font-size: 12px; color: var(--tp-muted); }
     .lang { display: inline-flex; gap: 4px; align-items: center; }
     .lang button { border: 0; background: none; cursor: pointer; font: 500 12px var(--tp-font-ui); color: var(--tp-muted); padding: 0; }
@@ -119,16 +125,22 @@ export class LoginPage {
   protected readonly lang = inject(LanguageService);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    email: ['', [Validators.required, institutionalEmail]],
+    email: ['', Validators.required],
     password: ['', Validators.required],
     remember: [true],
   });
   protected readonly showPassword = signal(false);
   protected readonly loading = signal(false);
-  protected readonly error = signal<Exclude<SignInError, 'INVALID_EMAIL'> | null>(null);
+  protected readonly alert = signal<LoginAlert | null>(
+    this.route.snapshot.queryParamMap.has(SESSION_EXPIRED_PARAM)
+      ? { icon: 'schedule', key: 'auth.sessionExpired', params: {}, tone: 'info' }
+      : null,
+  );
 
   constructor() {
-    this.form.valueChanges.subscribe(() => this.error.set(null));
+    this.form.valueChanges.subscribe(() => {
+      if (this.alert()?.tone === 'error') this.alert.set(null);
+    });
   }
 
   protected async submit(): Promise<void> {
@@ -141,12 +153,36 @@ export class LoginPage {
     this.loading.set(false);
 
     if (!result.ok) {
-      if (result.error === 'INVALID_EMAIL') this.form.controls.email.setErrors({ institutionalEmail: true });
-      else this.error.set(result.error);
+      this.showError(result.problem);
       return;
     }
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     const home = HOME_BY_ROLE[result.user.role];
-    await this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/') && returnUrl !== '/' ? returnUrl : home);
+    const safeReturn = returnUrl && returnUrl.startsWith('/') && returnUrl !== '/' && !returnUrl.startsWith('/login');
+    await this.router.navigateByUrl(safeReturn ? returnUrl : home);
+  }
+
+  /**
+   * Errores de `POST /auth/sign-in` (los decide el backend): el correo no institucional va en el campo;
+   * credenciales, cuenta deshabilitada, demasiados intentos y fallos de red, en la alerta.
+   */
+  private showError(problem: ApiProblem): void {
+    if (problem.code === 'INVALID_EMAIL') {
+      this.form.controls.email.setErrors({ server: 'errors.INVALID_EMAIL' });
+      return;
+    }
+    if (problem.code === 'VALIDATION_FAILED' && problem.fields.length) {
+      for (const f of problem.fields) {
+        if (f.field === 'email') this.form.controls.email.setErrors({ server: 'auth.errors.EMAIL_REQUIRED' });
+        if (f.field === 'password') this.form.controls.password.setErrors({ required: true });
+      }
+      return;
+    }
+    this.alert.set({
+      icon: problem.kind !== 'http' ? 'cloud_off' : problem.code === 'TOO_MANY_ATTEMPTS' ? 'lock_clock' : 'error',
+      key: errorMessageKey(problem),
+      params: errorMessageParams(problem),
+      tone: 'error',
+    });
   }
 }
