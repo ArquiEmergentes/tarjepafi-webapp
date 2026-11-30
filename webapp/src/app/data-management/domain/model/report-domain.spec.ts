@@ -31,16 +31,28 @@ describe('Report (desde la API)', () => {
 });
 
 describe('reportToCsv', () => {
-  const csv = reportToCsv(generated, days);
-  const lines = csv.replace('﻿', '').split('\r\n');
+  /** Devuelve la clave: así el test no depende de los textos. */
+  const t = (key: string) => key;
+  const linesOf = (language: 'es' | 'en') => reportToCsv(generated, days, { language, t }).replace('﻿', '').split('\r\n');
 
-  it('incluye los datos del reporte y una fila por día que devolvió la API', () => {
-    expect(lines[0]).toBe('reporte,rep-003');
-    expect(lines).toContain('2026-10-05,120,82.5,40,6,,');
-    expect(lines).toContain('2026-10-06,98,,48,8,,');
+  it('en español usa ";", coma decimal y fechas dd/MM/yyyy (Excel en español)', () => {
+    const lines = linesOf('es');
+    expect(lines[0]).toBe('reports.csv.title;reports.types.MONTHLY');
+    expect(lines[1]).toBe('reports.columns.period;01/10/2026 - 31/10/2026');
+    expect(lines).toContain('05/10/2026;120;82,5;40;6');
+    expect(lines).toContain('06/10/2026;98;;48;8');
+    expect(lines).toContain('reports.csv.total;218;80,9;88;14');
   });
 
-  it('cierra con la fila TOTAL tomada del resumen del backend', () => {
-    expect(lines.at(-1)).toBe('TOTAL,218,80.9,88,14,07:00,5');
+  it('en inglés usa "," y punto decimal', () => {
+    const lines = linesOf('en');
+    expect(lines).toContain('2026-10-05,120,82.5,40,6');
+    expect(lines).toContain('reports.csv.total,218,80.9,88,14');
+  });
+
+  it('incluye la hora pico y los lectores con incidencias del resumen del backend', () => {
+    const lines = linesOf('es');
+    expect(lines).toContain('reports.kpis.peakHour;07:00');
+    expect(lines).toContain('reports.kpis.incidents;5');
   });
 });

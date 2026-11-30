@@ -21,7 +21,7 @@ import { StatusBadge } from '../../../../shared/presentation/components/status-b
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
 import { ReportsStore } from '../../../application/reports.store';
 import { REPORT_TYPES, Report, ReportType } from '../../../domain/model/report.entity';
-import { downloadCsv, reportToCsv } from '../../report-csv';
+import { ReportCsvExporter } from '../../report-csv';
 
 /**
  * A7 · Reportes: `POST /reports/{tipo}` (202) y espera hasta GENERATED, lista `GET /reports` y CSV en el navegador.
@@ -39,6 +39,7 @@ import { downloadCsv, reportToCsv } from '../../report-csv';
 export class ReportListPage implements OnInit {
   private readonly store = inject(ReportsStore);
   private readonly toast = inject(ToastService);
+  private readonly csv = inject(ReportCsvExporter);
   protected readonly lang = inject(LanguageService);
 
   protected readonly types = REPORT_TYPES;
@@ -91,7 +92,7 @@ export class ReportListPage implements OnInit {
     this.exportingId.set(report.id);
     try {
       const detail = await this.store.detail(report.id);
-      downloadCsv(`tarjepafi-${report.reportType.toLowerCase()}-${report.periodStart.slice(0, 10)}.csv`, reportToCsv(detail.report, detail.days));
+      this.csv.download(detail.report, detail.days);
     } catch {
       this.toast.error('reports.exportError');
     } finally {

@@ -16,7 +16,7 @@ import { ToastService } from '../../../../shared/presentation/services/toast.ser
 import { toApiProblem } from '../../../../shared/infrastructure/api-error';
 import { ReportsStore } from '../../../application/reports.store';
 import { ReportDetail } from '../../../infrastructure/reports-api-endpoint';
-import { downloadCsv, reportToCsv } from '../../report-csv';
+import { ReportCsvExporter } from '../../report-csv';
 
 /** A7 · Detalle del reporte: resumen, desglose por día y exportación CSV. */
 @Component({
@@ -32,6 +32,7 @@ export class ReportDetailPage {
   private readonly store = inject(ReportsStore);
   private readonly translate = inject(TranslateService);
   private readonly toast = inject(ToastService);
+  private readonly csv = inject(ReportCsvExporter);
   protected readonly lang = inject(LanguageService);
 
   protected readonly detail = signal<ReportDetail | null>(null);
@@ -83,7 +84,7 @@ export class ReportDetailPage {
   protected export(): void {
     const d = this.detail();
     if (!d) return;
-    downloadCsv(`tarjepafi-${d.report.reportType.toLowerCase()}-${d.report.periodStart.slice(0, 10)}.csv`, reportToCsv(d.report, d.days));
+    this.csv.download(d.report, d.days);
     this.toast.success('reports.exported');
   }
 }

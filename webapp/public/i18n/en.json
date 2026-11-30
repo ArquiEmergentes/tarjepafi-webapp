@@ -493,11 +493,11 @@
     },
     "recent": {
       "title": "Recent activity",
-      "subtitle": "Latest attendance, access and work-shift taps at the campus",
+      "subtitle": "Latest NFC taps on campus (simulator and readers), with the result the backend gave.",
       "link": "View history",
       "time": "Time",
-      "event": "Event",
-      "location": "Location",
+      "event": "Holder / card",
+      "location": "Reader",
       "outcome": "Outcome"
     },
     "attendance": {
@@ -573,6 +573,15 @@
     },
     "errors": {
       "BOTH_DATES": "Fill in both dates or leave both empty."
+    },
+    "csv": {
+      "title": "TarjePAFI report",
+      "records": "Records analysed",
+      "byDay": "Daily breakdown (days with activity only)",
+      "readings": "NFC taps",
+      "attendance": "Student attendance (%)",
+      "total": "Period total",
+      "note": "Attendance (%) = students present or late over resolved attendances. Access = entry attempts to spaces. Figures computed by the backend with the campus time."
     }
   },
   "tap": {
@@ -612,7 +621,7 @@
       "total": "Spaces",
       "maintenance": "Under maintenance",
       "occupied": "Occupied (reservation in use)",
-      "reservable": "Reservation required"
+      "reservable": "Reservation"
     },
     "columns": {
       "space": "Space",
@@ -1019,9 +1028,9 @@
     "INVALID_ROLE": "One of the roles is not valid.",
     "INVALID_SPACE_STATUS": "The space status is not valid.",
     "INVALID_TIME_SLOT": "Complete the time slot; the end must be after the start.",
-    "SPACE_NOT_RESERVABLE": "This space doesn't take reservations (or is under maintenance).",
+    "SPACE_NOT_RESERVABLE": "This space cannot be reserved: its policy is not \"Reservation\" or it is under maintenance.",
     "HOLDER_WITHOUT_ACTIVE_CREDENTIAL": "The holder doesn't have an active card.",
-    "ROLE_NOT_ALLOWED": "The space doesn't admit this holder's role.",
+    "ROLE_NOT_ALLOWED": "The space does not admit this holder's role (check the roles it admits).",
     "SLOT_NOT_IN_FUTURE": "The time slot must be after the current campus time.",
     "RESERVATION_OVERLAP": "That time slot overlaps another reservation.",
     "INVALID_RESERVATION_STATE": "Only a confirmed reservation can be cancelled.",
@@ -1098,7 +1107,9 @@
       "subtitle": "Reserve a slot for a holder.",
       "holderPlaceholder": "Search by name or code",
       "submit": "Reserve",
-      "done": "Reservation {{code}} confirmed."
+      "done": "Reservation {{code}} confirmed.",
+      "allowedRoles": "Admits",
+      "onlyReservable": "Only spaces with the \"Reservation\" policy are listed."
     },
     "detail": {
       "open": "Details"
