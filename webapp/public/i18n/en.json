@@ -123,7 +123,7 @@
     "filters": {
       "role": "User type",
       "status": "Status",
-      "searchPlaceholder": "Name, code, email or UID",
+      "searchPlaceholder": "Name, code or UID",
       "roles": {
         "ALL": "All",
         "STUDENT": "Students",
@@ -184,15 +184,6 @@
       "LOST": "Lost",
       "MANUAL": "Manual management"
     },
-    "errors": {
-      "NOT_ALLOWED": "This action isn't available for the card's current status.",
-      "NOTE_REQUIRED": "Enter a reason to continue.",
-      "HOLDER_NOT_FOUND": "Holder not found",
-      "HOLDER_HAS_ACTIVE_CARD": "The holder already has an active card ({{uid}}). Deactivate it before continuing.",
-      "ENROLLMENT_NOT_COMPLETED": "It can't be reactivated: the student's enrollment is pending.",
-      "ALREADY_LINKED": "The card is already linked to this holder.",
-      "SAVE_FAILED": "We couldn't save your changes. Check that the API is running and try again."
-    },
     "link": {
       "title": "Link holder",
       "updateTitle": "Update holder",
@@ -244,11 +235,6 @@
       "unlinkedNote": "The card has no holder: without an exception, no space grants access by role.",
       "allowedRoles": "Allowed roles",
       "exception": "Card exception",
-      "effective": "Effective access",
-      "basis": {
-        "EXCEPTION": "by exception",
-        "ROLE": "by role"
-      },
       "remove": "Remove exception",
       "removeTitle": "Remove exception",
       "removeMessage": "Access to {{space}} will depend on the space's allowed roles again.",

@@ -1,4 +1,6 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { combineLatest, debounceTime, distinctUntilChanged, skip, switchMap } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,8 +20,8 @@ import { Pagination } from '../../../../shared/presentation/components/paginatio
 import { Skeleton } from '../../../../shared/presentation/components/skeleton/skeleton';
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
-import { CredentialRow, CredentialsStore } from '../../../application/credentials.store';
-import { CredentialAction, CredentialStatus } from '../../../domain/model/credential.entity';
+import { CredentialRow, CredentialsStore, toRow } from '../../../application/credentials.store';
+import { Credential, CredentialAction, CredentialStatus } from '../../../domain/model/credential.entity';
 import { CredentialActions } from '../../credential-actions.service';
 
 type RoleFilter = 'ALL' | 'STUDENT' | 'TEACHER' | 'STAFF' | 'UNLINKED';
@@ -33,7 +35,10 @@ const KPIS: { status: CredentialStatus; icon: string; tone: 'success' | 'error' 
   { status: 'DEACTIVATED', icon: 'do_not_disturb_on', tone: 'brand' },
 ];
 
-/** A2 · Credenciales: titulares y tarjetas con búsqueda, filtros y acciones rápidas. */
+/**
+ * A2 · Credenciales: `GET /credentials` con los filtros de la API (`status`, `q`); el rol del titular se filtra
+ * sobre el resultado. Los KPIs usan la lista completa. Las acciones se habilitan según `availableActions`.
+ */
 @Component({
   selector: 'tp-credential-list',
   imports: [
@@ -54,8 +59,12 @@ export class CredentialListPage implements OnInit {
   protected readonly statusOptions: StatusFilter[] = ['ALL', 'ACTIVE', 'BLOCKED', 'LOST', 'DEACTIVATED'];
   protected readonly pageSize = PAGE_SIZE;
 
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
   protected readonly failed = computed(() => this.store.loadError() && !this.store.loaded());
+  /** Resultado de la API para los filtros actuales; null mientras no hay filtros (se usa la lista completa). */
+  private readonly results = signal<CredentialRow[] | null>(null);
+  protected readonly searching = signal(false);
   protected readonly counts = this.store.countByStatus;
   protected readonly total = this.store.total;
 
@@ -66,17 +75,10 @@ export class CredentialListPage implements OnInit {
   protected readonly busyId = signal<string | null>(null);
 
   protected readonly filtered = computed(() => {
-    const term = this.search().trim().toLowerCase();
     const role = this.role();
-    const status = this.status();
-    return this.store.rows().filter(({ credential, holder }) => {
-      if (status !== 'ALL' && credential.status !== status) return false;
-      if (role === 'UNLINKED' && holder) return false;
-      if (role !== 'ALL' && role !== 'UNLINKED' && holder?.role !== role) return false;
-      if (!term) return true;
-      return [credential.cardUid, holder?.fullName, holder?.code, holder?.email]
-        .some((v) => v?.toLowerCase().includes(term));
-    });
+    const base = this.results() ?? this.store.rows();
+    if (role === 'ALL') return base;
+    return base.filter(({ holder }) => (role === 'UNLINKED' ? !holder : holder?.role === role));
   });
   protected readonly visible = computed(() => this.filtered().slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE));
   protected readonly hasFilters = computed(() => this.search().trim() !== '' || this.role() !== 'ALL' || this.status() !== 'ALL');
@@ -89,6 +91,29 @@ export class CredentialListPage implements OnInit {
       this.status();
       this.page.set(0);
     });
+
+    // Estado y texto se filtran en la API (el texto, con una pausa para no pedir en cada tecla).
+    combineLatest([
+      toObservable(this.status),
+      toObservable(this.search).pipe(debounceTime(300), distinctUntilChanged()),
+    ])
+      .pipe(
+        skip(1),
+        switchMap(async ([status, q]) => {
+          if (status === 'ALL' && !q.trim()) return null;
+          this.searching.set(true);
+          try {
+            return await this.store.search({ status: status === 'ALL' ? null : status, q });
+          } catch {
+            this.toast.error('common.loadError');
+            return this.results();
+          } finally {
+            this.searching.set(false);
+          }
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((rows) => this.results.set(rows));
   }
 
   ngOnInit(): void {
@@ -114,23 +139,27 @@ export class CredentialListPage implements OnInit {
     return toDisplayDate(row.credential.lastUsedAt);
   }
 
-  /** Acción rápida visible en la fila, como en el mock-up (el resto va en el menú). */
+  /** Acción rápida visible en la fila, entre las que permite el backend (el resto va en el menú). */
   protected quickAction(row: CredentialRow): CredentialAction | null {
-    if (row.credential.canBeBlocked()) return 'BLOCK';
-    if (row.credential.status === 'BLOCKED') return 'REACTIVATE';
-    if (row.credential.status === 'LOST') return 'DEACTIVATE';
-    return null;
+    const preferred: CredentialAction[] = ['BLOCK', 'REACTIVATE', 'DEACTIVATE'];
+    return preferred.find((a) => row.credential.can(a)) ?? null;
   }
 
   protected async run(row: CredentialRow, action: CredentialAction): Promise<void> {
     this.busyId.set(row.credential.id);
-    await this.actions.run(row, action);
+    this.applyUpdate(await this.actions.run(row, action));
     this.busyId.set(null);
   }
 
   protected async link(row: CredentialRow): Promise<void> {
     this.busyId.set(row.credential.id);
-    await this.actions.link(row);
+    this.applyUpdate(await this.actions.link(row));
     this.busyId.set(null);
+  }
+
+  /** Refleja la tarjeta que devolvió la API en el resultado filtrado (la lista completa la actualiza el store). */
+  private applyUpdate(updated: Credential | null): void {
+    if (!updated) return;
+    this.results.update((rows) => rows?.map((r) => (r.credential.id === updated.id ? toRow(updated) : r)) ?? null);
   }
 }

@@ -1,7 +1,8 @@
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
 import { EnrollmentStatus, HolderRole } from '../domain/model/card-holder.entity';
 
-export interface CardHolderResource extends BaseResource {
+/** `CardHolder` de la API. */
+export interface CardHolderResource {
+  id: string;
   code: string;
   fullName: string;
   email: string;

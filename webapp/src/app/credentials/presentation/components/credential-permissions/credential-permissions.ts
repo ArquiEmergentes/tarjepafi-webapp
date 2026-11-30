@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,17 +14,20 @@ import { Skeleton } from '../../../../shared/presentation/components/skeleton/sk
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
 import { DialogService } from '../../../../shared/presentation/services/dialog.service';
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
+import { errorMessageKey } from '../../../../shared/infrastructure/api-error';
 import { CredentialsStore } from '../../../application/credentials.store';
 import { HolderRole } from '../../../domain/model/card-holder.entity';
-import { AccessResolution, CredentialPermission, PermissionEffect, resolveAccess } from '../../../domain/model/credential-permission.entity';
+import { CredentialPermission, PermissionEffect } from '../../../domain/model/credential-permission.entity';
 
 interface SpaceAccessRow {
   space: Space;
   exception: CredentialPermission | undefined;
-  access: AccessResolution;
 }
 
-/** Pestaña Permisos (US14): excepciones por tarjeta y acceso efectivo a cada espacio. */
+/**
+ * Pestaña Permisos (US14): excepciones de la tarjeta por espacio (`GET/PUT/DELETE /credentials/{id}/permissions/{spaceId}`)
+ * junto a los roles que admite cada espacio. Qué acceso resulta lo decide el backend en cada lectura.
+ */
 @Component({
   selector: 'tp-credential-permissions',
   imports: [
@@ -73,7 +76,6 @@ interface SpaceAccessRow {
               <th>{{ 'credentials.permissions.space' | translate }}</th>
               <th>{{ 'credentials.permissions.allowedRoles' | translate }}</th>
               <th>{{ 'credentials.permissions.exception' | translate }}</th>
-              <th>{{ 'credentials.permissions.effective' | translate }}</th>
               <th></th>
             </tr>
           </thead>
@@ -96,12 +98,6 @@ interface SpaceAccessRow {
                   } @else {
                     <span class="tp-muted">—</span>
                   }
-                </td>
-                <td>
-                  <span class="effective">
-                    <tp-status-badge kind="decision" [status]="r.access.allowed ? 'GRANTED' : 'DENIED'" />
-                    <small>{{ 'credentials.permissions.basis.' + r.access.basis | translate }}</small>
-                  </span>
                 </td>
                 <td class="end">
                   @if (r.exception; as e) {
@@ -132,8 +128,6 @@ interface SpaceAccessRow {
     .space-name small { color: var(--tp-muted); font-size: 12px; }
     .roles { display: flex; gap: 4px; flex-wrap: wrap; }
     .chip { padding: 2px 8px; border-radius: 999px; background: var(--tp-neutral-bg); color: var(--tp-muted); font-size: 12px; font-weight: 500; }
-    .effective { display: flex; align-items: center; gap: 8px; }
-    .effective small { color: var(--tp-muted); font-size: 12px; }
     tr.has-exception td { background: #fbfdff; }
     .end { text-align: right; width: 56px; }
   `,
@@ -157,10 +151,7 @@ export class CredentialPermissions implements OnInit {
 
   protected readonly rows = computed<SpaceAccessRow[]>(() => {
     const bySpace = new Map(this.permissions().map((p) => [p.spaceId, p]));
-    return this.spaces().map((space) => {
-      const exception = bySpace.get(space.id);
-      return { space, exception, access: resolveAccess(exception, space.allowedRoles, this.holderRole()) };
-    });
+    return this.spaces().map((space) => ({ space, exception: bySpace.get(space.id) }));
   });
 
   ngOnInit(): void {
@@ -171,9 +162,7 @@ export class CredentialPermissions implements OnInit {
     this.loading.set(true);
     this.failed.set(false);
     try {
-      const { permissions } = await firstValueFrom(
-        forkJoin({ spaces: this.catalog.load(), permissions: this.store.permissions(this.credentialId()) }),
-      );
+      const [, permissions] = await Promise.all([firstValueFrom(this.catalog.load()), this.store.permissions(this.credentialId())]);
       this.permissions.set(permissions);
     } catch {
       this.failed.set(true);
@@ -190,7 +179,7 @@ export class CredentialPermissions implements OnInit {
     const result = await this.store.setPermission(this.credentialId(), spaceId, this.effect());
     this.busy.set(false);
     if (!result.ok) {
-      this.toast.error(`credentials.errors.${result.error}`);
+      this.toast.error(errorMessageKey(result.problem));
       return;
     }
     this.permissions.update((list) => [...list.filter((p) => p.spaceId !== spaceId), result.value]);
@@ -211,10 +200,10 @@ export class CredentialPermissions implements OnInit {
     );
     if (!confirmed) return;
     this.busy.set(true);
-    const result = await this.store.removePermission(permission);
+    const result = await this.store.removePermission(this.credentialId(), permission.spaceId);
     this.busy.set(false);
     if (!result.ok) {
-      this.toast.error(`credentials.errors.${result.error}`);
+      this.toast.error(errorMessageKey(result.problem));
       return;
     }
     this.permissions.update((list) => list.filter((p) => p.id !== permission.id));

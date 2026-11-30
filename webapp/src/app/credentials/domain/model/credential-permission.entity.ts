@@ -1,5 +1,3 @@
-import { HolderRole } from './card-holder.entity';
-
 export type PermissionEffect = 'ALLOW' | 'DENY';
 
 export interface CredentialPermissionProps {
@@ -9,7 +7,10 @@ export interface CredentialPermissionProps {
   effect: PermissionEffect;
 }
 
-/** Excepción de acceso de una tarjeta concreta a un espacio (US14). */
+/**
+ * Excepción de acceso de una tarjeta concreta a un espacio (US14). La regla (la excepción gana sobre los
+ * roles del espacio) la aplica el backend en cada lectura.
+ */
 export class CredentialPermission {
   readonly id: string;
   readonly credentialId: string;
@@ -26,32 +27,4 @@ export class CredentialPermission {
   allows(): boolean {
     return this.effect === 'ALLOW';
   }
-
-  withEffect(effect: PermissionEffect): CredentialPermission {
-    return new CredentialPermission({ ...this.toProps(), effect });
-  }
-
-  toProps(): CredentialPermissionProps {
-    return { ...this };
-  }
-}
-
-export type AccessBasis = 'EXCEPTION' | 'ROLE';
-
-export interface AccessResolution {
-  allowed: boolean;
-  basis: AccessBasis;
-}
-
-/**
- * Regla de permisos (6.B · US14): primero la excepción de la tarjeta para ese espacio;
- * si no existe, se usan los roles permitidos del espacio.
- */
-export function resolveAccess(
-  exception: CredentialPermission | undefined,
-  allowedRoles: readonly HolderRole[],
-  holderRole: HolderRole | null,
-): AccessResolution {
-  if (exception) return { allowed: exception.allows(), basis: 'EXCEPTION' };
-  return { allowed: holderRole !== null && allowedRoles.includes(holderRole), basis: 'ROLE' };
 }

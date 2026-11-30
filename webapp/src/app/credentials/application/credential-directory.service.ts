@@ -3,31 +3,33 @@ import { firstValueFrom } from 'rxjs';
 import { LocalDateTime } from '../../shared/domain/date-time';
 import { CardHolder, HolderRole } from '../domain/model/card-holder.entity';
 import { Credential } from '../domain/model/credential.entity';
-import { AccessResolution, resolveAccess } from '../domain/model/credential-permission.entity';
-import { AcademicSystemCardHoldersApi } from '../infrastructure/academic-system-card-holders-api';
-import { CredentialPermissionsApiEndpoint, CredentialsApiEndpoint } from '../infrastructure/credentials-api-endpoints';
+import { CardHoldersApiEndpoint, CredentialsApiEndpoint } from '../infrastructure/credentials-api-endpoints';
 
 export interface CardLookup {
   credential: Credential;
   holder: CardHolder | null;
 }
 
+/** @deprecated Ver `CredentialDirectory.resolveAccess`. */
+export interface AccessResolution {
+  allowed: boolean;
+  basis: 'EXCEPTION' | 'ROLE';
+}
+
 /**
- * Servicio de aplicación que Credentials ofrece a los demás contextos: buscar una tarjeta por UID,
- * consultar titulares, evaluar permisos (US14) y registrar el último uso. Nadie más escribe en `credentials`.
+ * Lectura de titulares y tarjetas para otros contextos (`GET /card-holders`, `GET /credentials`, solo ADMIN).
  */
 @Injectable({ providedIn: 'root' })
 export class CredentialDirectory {
   private readonly credentialsApi = inject(CredentialsApiEndpoint);
-  private readonly permissionsApi = inject(CredentialPermissionsApiEndpoint);
-  private readonly holdersApi = inject(AcademicSystemCardHoldersApi);
+  private readonly holdersApi = inject(CardHoldersApiEndpoint);
 
   private readonly holderList = signal<CardHolder[]>([]);
   readonly holders = this.holderList.asReadonly();
   readonly holdersById = computed(() => new Map(this.holderList().map((h) => [h.id, h])));
 
   async loadHolders(): Promise<CardHolder[]> {
-    const list = await firstValueFrom(this.holdersApi.getAll({ _sort: 'fullName' }));
+    const list = await firstValueFrom(this.holdersApi.search());
     this.holderList.set(list);
     return list;
   }
@@ -37,42 +39,29 @@ export class CredentialDirectory {
   }
 
   credentials(): Promise<Credential[]> {
-    return firstValueFrom(this.credentialsApi.getAll());
+    return firstValueFrom(this.credentialsApi.search());
   }
 
-  /** Tarjeta por UID (sin distinguir mayúsculas). null si no está registrada. */
+  /**
+   * @deprecated Resolución de lecturas en el cliente (simulador de la fase 1). Se elimina en la fase 3, cuando
+   * el simulador pase a `POST /iot/readers/{id}/taps`.
+   */
   async findByUid(cardUid: string): Promise<CardLookup | null> {
     const uid = cardUid.trim().toUpperCase();
-    const [credential] = await firstValueFrom(this.credentialsApi.getAll({ cardUid: uid }));
-    if (!credential) return null;
-    let holder: CardHolder | null = null;
-    if (credential.cardHolderId) {
-      holder = this.holdersById().get(credential.cardHolderId) ?? null;
-      if (!holder) {
-        try {
-          holder = await firstValueFrom(this.holdersApi.getById(credential.cardHolderId));
-        } catch {
-          holder = null;
-        }
-      }
-    }
-    return { credential, holder };
+    const found = await firstValueFrom(this.credentialsApi.search({ q: uid }));
+    const credential = found.find((c) => c.cardUid.toUpperCase() === uid);
+    return credential ? { credential, holder: credential.holder } : null;
   }
 
-  /** Tarjeta vigente (o la más reciente) de un titular, para su perfil. */
-  async credentialOf(cardHolderId: string): Promise<Credential | null> {
-    const list = await firstValueFrom(this.credentialsApi.getAll({ cardHolderId }));
-    return list.find((c) => c.isActive()) ?? [...list].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))[0] ?? null;
+  /** @deprecated Ver `findByUid`. El backend actualiza `lastUsedAt` en cada lectura. */
+  async markUsed(_credential: Credential, _at: LocalDateTime): Promise<void> {
+    // Sin efecto: lo hace el backend.
   }
 
-  /** Regla 6.B · US14: excepción de la tarjeta para el espacio o, si no hay, roles permitidos del espacio. */
+  /** @deprecated Ver `findByUid`. La regla de acceso la aplica el backend en cada lectura. */
   async resolveAccess(credentialId: string, spaceId: string, role: HolderRole | null, allowedRoles: readonly HolderRole[]): Promise<AccessResolution> {
-    const [exception] = await firstValueFrom(this.permissionsApi.getAll({ credentialId, spaceId }));
-    return resolveAccess(exception, allowedRoles, role);
-  }
-
-  /** Paso 5 del flujo de lectura: toda lectura actualiza `credentials.lastUsedAt`. */
-  async markUsed(credential: Credential, at: LocalDateTime): Promise<void> {
-    await firstValueFrom(this.credentialsApi.update(new Credential({ ...credential.toProps(), lastUsedAt: at })));
+    const exception = (await firstValueFrom(this.credentialsApi.permissions(credentialId))).find((p) => p.spaceId === spaceId);
+    if (exception) return { allowed: exception.allows(), basis: 'EXCEPTION' };
+    return { allowed: role !== null && allowedRoles.includes(role), basis: 'ROLE' };
   }
 }

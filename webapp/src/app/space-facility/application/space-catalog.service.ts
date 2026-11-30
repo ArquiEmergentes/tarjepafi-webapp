@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { Space } from '../domain/model/space.entity';
 import { SpacesApiEndpoint } from '../infrastructure/spaces-api-endpoint';
 
@@ -12,7 +12,11 @@ export class SpaceCatalog {
   readonly spaces = this.items.asReadonly();
   readonly byId = computed(() => new Map(this.items().map((s) => [s.id, s])));
 
+  /** `GET /spaces` (cualquier usuario con sesión), ordenado por código para mostrarlo. */
   load(): Observable<Space[]> {
-    return this.api.getAll({ _sort: 'code' }).pipe(tap((list) => this.items.set(list)));
+    return this.api.getAll().pipe(
+      map((list) => [...list].sort((a, b) => a.code.localeCompare(b.code))),
+      tap((list) => this.items.set(list)),
+    );
   }
 }

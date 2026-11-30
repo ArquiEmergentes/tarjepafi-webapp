@@ -123,7 +123,7 @@
     "filters": {
       "role": "Tipo de usuario",
       "status": "Estado",
-      "searchPlaceholder": "Nombre, código, correo o UID",
+      "searchPlaceholder": "Nombre, código o UID",
       "roles": {
         "ALL": "Todos",
         "STUDENT": "Estudiantes",
@@ -184,15 +184,6 @@
       "LOST": "Pérdida",
       "MANUAL": "Gestión manual"
     },
-    "errors": {
-      "NOT_ALLOWED": "Esta acción no está disponible para el estado actual de la tarjeta.",
-      "NOTE_REQUIRED": "Ingresa un motivo para continuar.",
-      "HOLDER_NOT_FOUND": "Titular no encontrado",
-      "HOLDER_HAS_ACTIVE_CARD": "El titular ya tiene una tarjeta activa ({{uid}}). Desactívala antes de continuar.",
-      "ENROLLMENT_NOT_COMPLETED": "No se puede reactivar: la matrícula del estudiante está pendiente.",
-      "ALREADY_LINKED": "La tarjeta ya está vinculada a este titular.",
-      "SAVE_FAILED": "No pudimos guardar los cambios. Verifica que la API esté en ejecución e inténtalo de nuevo."
-    },
     "link": {
       "title": "Vincular titular",
       "updateTitle": "Actualizar titular",
@@ -244,11 +235,6 @@
       "unlinkedNote": "La tarjeta no tiene titular: sin excepción, ningún espacio concede acceso por rol.",
       "allowedRoles": "Roles permitidos",
       "exception": "Excepción de la tarjeta",
-      "effective": "Acceso efectivo",
-      "basis": {
-        "EXCEPTION": "por excepción",
-        "ROLE": "por rol"
-      },
       "remove": "Quitar excepción",
       "removeTitle": "Quitar excepción",
       "removeMessage": "El acceso a {{space}} volverá a depender de los roles permitidos del espacio.",

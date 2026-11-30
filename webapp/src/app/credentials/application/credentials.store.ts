@@ -1,89 +1,56 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, firstValueFrom, forkJoin, map } from 'rxjs';
-import { DataRecorder } from '../../data-management/application/data-recorder.service';
-import { SESSION_PORT } from '../../shared/application/session.port';
-import { SimulatedClock } from '../../shared/application/simulated-clock.service';
-import { newId } from '../../shared/infrastructure/id-generator';
-import { CardHolder } from '../domain/model/card-holder.entity';
-import { Credential, CredentialAction, CredentialStatus } from '../domain/model/credential.entity';
+import { firstValueFrom } from 'rxjs';
+import { ApiProblem, toApiProblem } from '../../shared/infrastructure/api-error';
+import { CardHolder, HolderRole } from '../domain/model/card-holder.entity';
+import { CREDENTIAL_STATUSES, Credential, CredentialAction, CredentialStatus } from '../domain/model/credential.entity';
 import { CredentialPermission, PermissionEffect } from '../domain/model/credential-permission.entity';
-import { CredentialStatusChange, StatusChangeReason } from '../domain/model/credential-status-change.entity';
-import { AcademicSystemCardHoldersApi } from '../infrastructure/academic-system-card-holders-api';
-import {
-  CredentialPermissionsApiEndpoint,
-  CredentialStatusHistoryApiEndpoint,
-  CredentialsApiEndpoint,
-} from '../infrastructure/credentials-api-endpoints';
+import { CredentialStatusChange } from '../domain/model/credential-status-change.entity';
+import { CardHoldersApiEndpoint, CredentialFilters, CredentialsApiEndpoint } from '../infrastructure/credentials-api-endpoints';
 
-export type CredentialError =
-  | 'NOT_ALLOWED'
-  | 'NOTE_REQUIRED'
-  | 'HOLDER_NOT_FOUND'
-  | 'HOLDER_HAS_ACTIVE_CARD'
-  | 'ENROLLMENT_NOT_COMPLETED'
-  | 'ALREADY_LINKED'
-  | 'SAVE_FAILED';
-
-export type CommandResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: CredentialError; params?: Record<string, unknown> };
+export type CommandResult<T> = { ok: true; value: T } | { ok: false; problem: ApiProblem };
 
 export interface CredentialRow {
   credential: Credential;
   holder: CardHolder | null;
 }
 
-export interface StatusChangeInput {
-  reason?: StatusChangeReason;
-  note?: string;
-  /** Por defecto el usuario autenticado; `SYSTEM` para procesos automáticos. */
-  actor?: string;
-}
-
+/** Largo máximo de la nota en el formulario. */
 export const NOTE_MAX_LENGTH = 255;
 
-/** Estado y casos de uso de Credentials (reglas 6.B). json-server no valida nada: las reglas viven aquí. */
+export const toRow = (credential: Credential): CredentialRow => ({ credential, holder: credential.holder });
+
+/**
+ * Estado y casos de uso de Credentials. Cada acción es una llamada a la API: el backend valida el estado,
+ * la nota obligatoria, la tarjeta activa única por titular y la matrícula, y escribe el historial.
+ */
 @Injectable({ providedIn: 'root' })
 export class CredentialsStore {
   private readonly credentialsApi = inject(CredentialsApiEndpoint);
-  private readonly historyApi = inject(CredentialStatusHistoryApiEndpoint);
-  private readonly permissionsApi = inject(CredentialPermissionsApiEndpoint);
-  private readonly holdersApi = inject(AcademicSystemCardHoldersApi);
-  private readonly recorder = inject(DataRecorder);
-  private readonly clock = inject(SimulatedClock);
-  private readonly session = inject(SESSION_PORT);
+  private readonly holdersApi = inject(CardHoldersApiEndpoint);
 
+  /** Todas las tarjetas (sin filtros), para los conteos por estado. */
   private readonly credentials = signal<Credential[]>([]);
-  private readonly holders = signal<CardHolder[]>([]);
 
   readonly loading = signal(false);
   readonly loadError = signal(false);
   readonly loaded = signal(false);
 
-  readonly holdersById = computed(() => new Map(this.holders().map((h) => [h.id, h])));
-  readonly rows = computed<CredentialRow[]>(() => {
-    const byId = this.holdersById();
-    return this.credentials().map((credential) => ({
-      credential,
-      holder: credential.cardHolderId ? (byId.get(credential.cardHolderId) ?? null) : null,
-    }));
-  });
+  readonly rows = computed<CredentialRow[]>(() => this.credentials().map(toRow));
   readonly countByStatus = computed(() => {
-    const counts: Record<CredentialStatus, number> = { ACTIVE: 0, BLOCKED: 0, LOST: 0, DEACTIVATED: 0 };
-    for (const c of this.credentials()) counts[c.status]++;
+    const counts = Object.fromEntries(CREDENTIAL_STATUSES.map((s) => [s, 0])) as Record<CredentialStatus, number>;
+    for (const c of this.credentials()) {
+      if (c.status in counts) counts[c.status as CredentialStatus]++;
+    }
     return counts;
   });
   readonly total = computed(() => this.credentials().length);
 
+  /** `GET /credentials` sin filtros. */
   async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(false);
     try {
-      const { credentials, holders } = await firstValueFrom(
-        forkJoin({ credentials: this.credentialsApi.getAll(), holders: this.holdersApi.getAll() }),
-      );
-      this.credentials.set(credentials);
-      this.holders.set(holders);
+      this.credentials.set(await firstValueFrom(this.credentialsApi.search()));
       this.loaded.set(true);
     } catch {
       this.loadError.set(true);
@@ -92,168 +59,79 @@ export class CredentialsStore {
     }
   }
 
-  /** Carga solo si aún no hay datos (las vistas de detalle pueden abrirse directamente). */
-  async ensureLoaded(): Promise<void> {
-    if (!this.loaded() && !this.loading()) await this.load();
+  /** `GET /credentials` con los filtros de la API (`status`, `q`). */
+  async search(filters: CredentialFilters): Promise<CredentialRow[]> {
+    return (await firstValueFrom(this.credentialsApi.search(filters))).map(toRow);
   }
 
-  row(credentialId: string): CredentialRow | undefined {
-    return this.rows().find((r) => r.credential.id === credentialId);
+  /** `GET /credentials/{id}`. */
+  async get(id: string): Promise<CredentialRow> {
+    const credential = await firstValueFrom(this.credentialsApi.getById(id));
+    this.replace(credential);
+    return toRow(credential);
   }
 
-  history(credentialId: string): Observable<CredentialStatusChange[]> {
-    return this.historyApi
-      .getAll({ credentialId })
-      .pipe(map((list) => [...list].sort((a, b) => b.changedAt.localeCompare(a.changedAt))));
+  history(credentialId: string): Promise<CredentialStatusChange[]> {
+    return firstValueFrom(this.credentialsApi.history(credentialId));
   }
 
-  permissions(credentialId: string): Observable<CredentialPermission[]> {
-    return this.permissionsApi.getAll({ credentialId });
+  permissions(credentialId: string): Promise<CredentialPermission[]> {
+    return firstValueFrom(this.credentialsApi.permissions(credentialId));
   }
 
   findHolderByCode(code: string): Promise<CardHolder | null> {
     return firstValueFrom(this.holdersApi.findByCode(code));
   }
 
-  // ---------- Casos de uso ----------
-
-  /** Bloquear, reportar pérdida, dar de baja (US10) o reactivar (US13). */
-  async changeStatus(credentialId: string, action: CredentialAction, input: StatusChangeInput = {}): Promise<CommandResult<Credential>> {
-    const row = this.row(credentialId);
-    if (!row || !row.credential.can(action)) return { ok: false, error: 'NOT_ALLOWED' };
-    const { credential, holder } = row;
-    const note = input.note?.trim() ?? '';
-    if (action === 'BLOCK' && note.length === 0) return { ok: false, error: 'NOTE_REQUIRED' };
-
-    if (action === 'REACTIVATE') {
-      if (holder?.hasPendingEnrollment()) return { ok: false, error: 'ENROLLMENT_NOT_COMPLETED' };
-      const other = await this.otherActiveCard(holder, credential.id);
-      if (other === undefined) return { ok: false, error: 'SAVE_FAILED' };
-      if (other) return { ok: false, error: 'HOLDER_HAS_ACTIVE_CARD', params: { uid: other.cardUid } };
-    }
-
-    const reason = input.reason ?? this.defaultReason(action, credential, holder);
-    const updated = credential.apply(action, this.clock.now());
-    return this.persistChange(credential, updated, reason, note.slice(0, NOTE_MAX_LENGTH) || null, input.actor);
+  searchHolders(q: string, role?: HolderRole): Promise<CardHolder[]> {
+    return firstValueFrom(this.holdersApi.search({ q, role }));
   }
 
-  /** Vincula o actualiza el titular de una tarjeta (US11). */
-  async link(credentialId: string, holderCode: string): Promise<CommandResult<CardHolder>> {
-    const row = this.row(credentialId);
-    if (!row) return { ok: false, error: 'NOT_ALLOWED' };
-    let holder: CardHolder | null;
-    try {
-      holder = await this.findHolderByCode(holderCode);
-    } catch {
-      return { ok: false, error: 'SAVE_FAILED' };
-    }
-    if (!holder) return { ok: false, error: 'HOLDER_NOT_FOUND' };
-    if (row.credential.cardHolderId === holder.id) return { ok: false, error: 'ALREADY_LINKED' };
+  // ---------- Casos de uso (todos en el backend) ----------
 
-    // Un titular solo puede tener una tarjeta ACTIVE.
-    if (row.credential.isActive()) {
-      const other = await this.otherActiveCard(holder, row.credential.id);
-      if (other === undefined) return { ok: false, error: 'SAVE_FAILED' };
-      if (other) return { ok: false, error: 'HOLDER_HAS_ACTIVE_CARD', params: { uid: other.cardUid } };
-    }
-
-    const updated = row.credential.linkTo(holder.id);
-    const result = await this.persistChange(row.credential, updated, 'MANUAL', `${holder.code} · ${holder.fullName}`, undefined, {
-      action: 'LINK',
-      fromCardHolderId: row.credential.cardHolderId,
-      toCardHolderId: holder.id,
-    });
-    if (!result.ok) return result;
-    if (!this.holdersById().has(holder.id)) this.holders.update((list) => [...list, holder]);
-    return { ok: true, value: holder };
+  /** Bloquear (nota obligatoria), reportar pérdida, dar de baja (US10) o reactivar (US13). */
+  changeStatus(credentialId: string, action: CredentialAction, note?: string): Promise<CommandResult<Credential>> {
+    return this.command(this.credentialsApi.runAction(credentialId, action, note?.trim() || undefined));
   }
 
-  /** Crea o actualiza la excepción de acceso de la tarjeta a un espacio (US14). */
+  /** Vincula una tarjeta en stock o la pasa a otro titular (US11). */
+  link(credentialId: string, holderCode: string): Promise<CommandResult<Credential>> {
+    return this.command(this.credentialsApi.linkHolder(credentialId, holderCode.trim()));
+  }
+
+  /** Crea o reemplaza la excepción de la tarjeta para un espacio (US14). */
   async setPermission(credentialId: string, spaceId: string, effect: PermissionEffect): Promise<CommandResult<CredentialPermission>> {
     try {
-      const existing = (await firstValueFrom(this.permissionsApi.getAll({ credentialId, spaceId })))[0];
-      const saved = existing
-        ? await firstValueFrom(this.permissionsApi.update(existing.withEffect(effect)))
-        : await firstValueFrom(this.permissionsApi.create(new CredentialPermission({ id: newId('perm'), credentialId, spaceId, effect })));
-      await firstValueFrom(this.recordChange(credentialId, { action: 'PERMISSION_SET', spaceId, effect }));
-      return { ok: true, value: saved };
-    } catch {
-      return { ok: false, error: 'SAVE_FAILED' };
+      return { ok: true, value: await firstValueFrom(this.credentialsApi.setPermission(credentialId, spaceId, effect)) };
+    } catch (error) {
+      return { ok: false, problem: toApiProblem(error) };
     }
   }
 
-  async removePermission(permission: CredentialPermission): Promise<CommandResult<null>> {
+  async removePermission(credentialId: string, spaceId: string): Promise<CommandResult<null>> {
     try {
-      await firstValueFrom(this.permissionsApi.delete(permission.id));
-      await firstValueFrom(
-        this.recordChange(permission.credentialId, { action: 'PERMISSION_REMOVED', spaceId: permission.spaceId, effect: permission.effect }),
-      );
+      await firstValueFrom(this.credentialsApi.removePermission(credentialId, spaceId));
       return { ok: true, value: null };
-    } catch {
-      return { ok: false, error: 'SAVE_FAILED' };
+    } catch (error) {
+      return { ok: false, problem: toApiProblem(error) };
     }
   }
 
-  // ---------- Internos ----------
-
-  private defaultReason(action: CredentialAction, credential: Credential, holder: CardHolder | null): StatusChangeReason {
-    switch (action) {
-      case 'REPORT_LOST':
-        return 'LOST';
-      case 'REACTIVATE':
-        return holder?.isStudent() && credential.status === 'DEACTIVATED' ? 'REENROLLMENT' : 'MANUAL';
-      default:
-        return 'MANUAL';
-    }
+  /** Refleja en la lista una tarjeta que cambió (por ejemplo, tras la verificación de matrículas). */
+  replace(credential: Credential): void {
+    this.credentials.update((list) => {
+      const found = list.some((c) => c.id === credential.id);
+      return found ? list.map((c) => (c.id === credential.id ? credential : c)) : list;
+    });
   }
 
-  /** Otra tarjeta ACTIVE del mismo titular; `undefined` si no se pudo consultar. */
-  private async otherActiveCard(holder: CardHolder | null, exceptId: string): Promise<Credential | null | undefined> {
-    if (!holder) return null;
+  private async command(call: ReturnType<CredentialsApiEndpoint['runAction']>): Promise<CommandResult<Credential>> {
     try {
-      const active = await firstValueFrom(this.credentialsApi.getAll({ cardHolderId: holder.id, status: 'ACTIVE' }));
-      return active.find((c) => c.id !== exceptId) ?? null;
-    } catch {
-      return undefined;
+      const updated = await firstValueFrom(call);
+      this.replace(updated);
+      return { ok: true, value: updated };
+    } catch (error) {
+      return { ok: false, problem: toApiProblem(error) };
     }
-  }
-
-  /** Guarda la tarjeta y deja constancia en `credentialStatusHistory` y en `dataRecords`. */
-  private async persistChange(
-    before: Credential,
-    after: Credential,
-    reason: StatusChangeReason,
-    note: string | null,
-    actor?: string,
-    extra: Record<string, unknown> = {},
-  ): Promise<CommandResult<Credential>> {
-    const changedAt = this.clock.now();
-    const changedBy = actor ?? this.session.user()?.id ?? 'UNKNOWN';
-    try {
-      const saved = await firstValueFrom(this.credentialsApi.update(after));
-      this.credentials.update((list) => list.map((c) => (c.id === saved.id ? saved : c)));
-      const change = new CredentialStatusChange({
-        id: newId('csh'),
-        credentialId: saved.id,
-        fromStatus: before.status,
-        toStatus: saved.status,
-        reason,
-        changedBy,
-        changedAt,
-        note,
-      });
-      // Secuencial: json-server escribe el archivo completo en cada petición.
-      await firstValueFrom(this.historyApi.create(change));
-      await firstValueFrom(
-        this.recordChange(saved.id, { fromStatus: before.status, toStatus: saved.status, reason, changedBy, note, ...extra }),
-      );
-      return { ok: true, value: saved };
-    } catch {
-      return { ok: false, error: 'SAVE_FAILED' };
-    }
-  }
-
-  private recordChange(credentialId: string, payload: Record<string, unknown>) {
-    return this.recorder.record({ sourceContext: 'CREDENTIALS', dataType: 'CREDENTIAL_CHANGE', subjectId: credentialId, payload });
   }
 }

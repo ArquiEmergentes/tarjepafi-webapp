@@ -1,35 +1,49 @@
-import { BaseAssembler } from '../../shared/infrastructure/base-assembler';
 import { Credential } from '../domain/model/credential.entity';
 import { CredentialPermission } from '../domain/model/credential-permission.entity';
 import { CredentialStatusChange } from '../domain/model/credential-status-change.entity';
-import { CredentialPermissionResource, CredentialResource, CredentialStatusChangeResource } from './credential.resource';
+import { EnrollmentVerification } from '../domain/model/enrollment-verification';
+import { CardHolderAssembler } from './card-holder.assembler';
+import {
+  CredentialPermissionResource,
+  CredentialResource,
+  CredentialStatusChangeResource,
+  EnrollmentVerificationResource,
+} from './credential.resource';
 
-export class CredentialAssembler implements BaseAssembler<Credential, CredentialResource> {
+const holders = new CardHolderAssembler();
+
+export class CredentialAssembler {
   toEntityFromResource(r: CredentialResource): Credential {
-    return new Credential({ ...r, cardHolderId: r.cardHolderId ?? null, lastUsedAt: r.lastUsedAt ?? null });
-  }
-
-  toResourceFromEntity(e: Credential): CredentialResource {
-    return { ...e.toProps() };
+    return new Credential({
+      id: r.id,
+      cardUid: r.cardUid,
+      cardHolderId: r.cardHolderId ?? null,
+      status: r.status,
+      issuedAt: r.issuedAt,
+      statusChangedAt: r.statusChangedAt,
+      lastUsedAt: r.lastUsedAt ?? null,
+      availableActions: r.availableActions ?? [],
+      holder: r.holder ? holders.toEntityFromResource(r.holder) : null,
+    });
   }
 }
 
-export class CredentialStatusChangeAssembler implements BaseAssembler<CredentialStatusChange, CredentialStatusChangeResource> {
+export class CredentialStatusChangeAssembler {
   toEntityFromResource(r: CredentialStatusChangeResource): CredentialStatusChange {
     return new CredentialStatusChange(r);
   }
-
-  toResourceFromEntity(e: CredentialStatusChange): CredentialStatusChangeResource {
-    return { ...e.toProps() };
-  }
 }
 
-export class CredentialPermissionAssembler implements BaseAssembler<CredentialPermission, CredentialPermissionResource> {
+export class CredentialPermissionAssembler {
   toEntityFromResource(r: CredentialPermissionResource): CredentialPermission {
     return new CredentialPermission(r);
   }
+}
 
-  toResourceFromEntity(e: CredentialPermission): CredentialPermissionResource {
-    return { ...e.toProps() };
+export class EnrollmentVerificationAssembler {
+  private readonly credentials = new CredentialAssembler();
+
+  toEntityFromResource(r: EnrollmentVerificationResource): EnrollmentVerification {
+    return { ...r, deactivated: (r.deactivated ?? []).map((c) => this.credentials.toEntityFromResource(c)) };
   }
 }

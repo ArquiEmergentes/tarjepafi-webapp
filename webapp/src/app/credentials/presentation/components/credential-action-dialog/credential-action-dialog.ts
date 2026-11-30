@@ -5,10 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
-import { MatRadioModule } from '@angular/material/radio';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialAction } from '../../../domain/model/credential.entity';
-import { StatusChangeReason } from '../../../domain/model/credential-status-change.entity';
 import { NOTE_MAX_LENGTH } from '../../../application/credentials.store';
 
 export interface CredentialActionDialogData {
@@ -19,7 +17,6 @@ export interface CredentialActionDialogData {
 }
 
 export interface CredentialActionDialogResult {
-  reason?: StatusChangeReason;
   note: string;
 }
 
@@ -30,10 +27,13 @@ const ICONS: Record<CredentialAction, string> = {
   REACTIVATE: 'restart_alt',
 };
 
-/** Confirmación de un cambio de estado de tarjeta, con motivo cuando la regla lo exige. */
+/**
+ * Confirmación de un cambio de estado de tarjeta con su nota (obligatoria para bloquear, según la API).
+ * El motivo del historial lo decide el backend.
+ */
 @Component({
   selector: 'tp-credential-action-dialog',
-  imports: [MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatRadioModule, FormsModule, TranslatePipe],
+  imports: [MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, FormsModule, TranslatePipe],
   template: `
     <div class="head">
       <span class="icon" [class.icon--danger]="destructive">
@@ -47,14 +47,6 @@ const ICONS: Record<CredentialAction, string> = {
       </p>
       @if (data.action === 'REACTIVATE' && data.isStudent) {
         <p class="hint"><mat-icon>info</mat-icon>{{ 'credentials.actions.REACTIVATE.studentHint' | translate }}</p>
-      }
-
-      @if (data.action === 'DEACTIVATE') {
-        <p class="label">{{ 'credentials.fields.reason' | translate }}</p>
-        <mat-radio-group class="reasons" [ngModel]="reason()" (ngModelChange)="reason.set($event)">
-          <mat-radio-button value="WITHDRAWAL">{{ 'credentials.reasons.WITHDRAWAL' | translate }}</mat-radio-button>
-          <mat-radio-button value="MANUAL">{{ 'credentials.reasons.MANUAL' | translate }}</mat-radio-button>
-        </mat-radio-group>
       }
 
       @if (data.action !== 'REACTIVATE') {
@@ -93,8 +85,6 @@ const ICONS: Record<CredentialAction, string> = {
     .hint { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 12px; border-radius: 8px;
       background: var(--tp-info-bg); color: #1d4ed8; font-size: 13px; }
     .hint mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
-    .label { margin: 0 0 4px; font-size: 12px; font-weight: 500; color: var(--tp-muted); }
-    .reasons { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
     .note { width: 100%; }
     .error { display: flex; align-items: center; gap: 4px; color: var(--tp-error); font-size: 12px; font-weight: 500; margin: 4px 0 0; }
     .error mat-icon { font-size: 16px; width: 16px; height: 16px; }
@@ -110,7 +100,6 @@ export class CredentialActionDialog {
   protected readonly max = NOTE_MAX_LENGTH;
 
   protected readonly note = signal('');
-  protected readonly reason = signal<StatusChangeReason>(this.data.isStudent ? 'WITHDRAWAL' : 'MANUAL');
   protected readonly touched = signal(false);
   protected readonly valid = computed(() => !this.noteRequired || this.note().trim().length > 0);
 
@@ -119,9 +108,6 @@ export class CredentialActionDialog {
       this.touched.set(true);
       return;
     }
-    this.ref.close({
-      reason: this.data.action === 'DEACTIVATE' ? this.reason() : undefined,
-      note: this.note().trim(),
-    });
+    this.ref.close({ note: this.note().trim() });
   }
 }

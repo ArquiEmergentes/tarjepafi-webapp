@@ -8,8 +8,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
-import { CredentialError, CredentialsStore } from '../../../application/credentials.store';
+import { errorMessageKey, toApiProblem } from '../../../../shared/infrastructure/api-error';
+import { CredentialsStore } from '../../../application/credentials.store';
 import { CardHolder } from '../../../domain/model/card-holder.entity';
+import { Credential } from '../../../domain/model/credential.entity';
 
 export interface LinkHolderDialogData {
   credentialId: string;
@@ -17,7 +19,10 @@ export interface LinkHolderDialogData {
   currentHolder: CardHolder | null;
 }
 
-/** Vincular o actualizar el titular de una tarjeta (US11). Busca por código y confirma. */
+/**
+ * Vincular o actualizar el titular de una tarjeta (US11): busca el titular por código (`GET /card-holders?code=`)
+ * y confirma con `POST /credentials/{id}/link-holder`. Las reglas (tarjeta activa única, ya vinculada) las valida el backend.
+ */
 @Component({
   selector: 'tp-link-holder-dialog',
   imports: [
@@ -47,7 +52,7 @@ export interface LinkHolderDialogData {
       </form>
 
       @if (error(); as e) {
-        <p class="error" role="alert"><mat-icon>error</mat-icon>{{ 'credentials.errors.' + e | translate: errorParams() }}</p>
+        <p class="error" role="alert"><mat-icon>error</mat-icon>{{ e | translate }}</p>
       }
 
       @if (found(); as h) {
@@ -99,13 +104,13 @@ export interface LinkHolderDialogData {
 })
 export class LinkHolderDialog {
   protected readonly data = inject<LinkHolderDialogData>(MAT_DIALOG_DATA);
-  private readonly ref = inject<MatDialogRef<LinkHolderDialog, CardHolder>>(MatDialogRef);
+  private readonly ref = inject<MatDialogRef<LinkHolderDialog, Credential>>(MatDialogRef);
   private readonly store = inject(CredentialsStore);
 
   protected readonly code = signal('');
   protected readonly found = signal<CardHolder | null>(null);
-  protected readonly error = signal<CredentialError | null>(null);
-  protected readonly errorParams = signal<Record<string, unknown>>({});
+  /** Clave i18n del error a mostrar. */
+  protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
 
   protected async search(): Promise<void> {
@@ -115,9 +120,9 @@ export class LinkHolderDialog {
     try {
       const holder = await this.store.findHolderByCode(this.code());
       this.found.set(holder);
-      if (!holder) this.error.set('HOLDER_NOT_FOUND');
-    } catch {
-      this.error.set('SAVE_FAILED');
+      if (!holder) this.error.set('errors.HOLDER_NOT_FOUND');
+    } catch (error) {
+      this.error.set(errorMessageKey(toApiProblem(error)));
     } finally {
       this.busy.set(false);
     }
@@ -132,8 +137,7 @@ export class LinkHolderDialog {
     if (result.ok) {
       this.ref.close(result.value);
     } else {
-      this.errorParams.set(result.params ?? {});
-      this.error.set(result.error);
+      this.error.set(errorMessageKey(result.problem));
     }
   }
 }
