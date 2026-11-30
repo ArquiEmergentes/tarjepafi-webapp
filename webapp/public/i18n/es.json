@@ -23,7 +23,7 @@
     "next": "Página siguiente",
     "reasonRequired": "Ingresa un motivo para continuar.",
     "loadErrorTitle": "No pudimos cargar esta sección",
-    "loadError": "No pudimos cargar la información. Verifica que la API esté en ejecución e inténtalo de nuevo.",
+    "loadError": "No pudimos cargar la información. Si el servidor está arrancando puede tardar hasta un minuto; inténtalo de nuevo.",
     "saveError": "No pudimos guardar los cambios. Inténtalo de nuevo."
   },
   "nav": {
@@ -83,7 +83,7 @@
       "INVALID_EMAIL": "Ingresa un correo institucional válido.",
       "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
       "ACCOUNT_DISABLED": "Tu cuenta no está habilitada. Contacta al administrador.",
-      "NETWORK": "No pudimos conectar con el servidor. Verifica que la API esté en ejecución e inténtalo de nuevo."
+      "NETWORK": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
     },
     "sessionExpired": "Tu sesión expiró. Inicia sesión otra vez."
   },
@@ -258,7 +258,7 @@
     "run": "Ejecutar verificación",
     "term": "Ciclo",
     "deadline": "Fecha límite de matrícula",
-    "now": "Fecha actual (simulada)",
+    "now": "Hora del campus",
     "deadlineState": "Plazo",
     "deadlinePassed": "Plazo vencido",
     "deadlineOpen": "Dentro del plazo",
@@ -284,7 +284,7 @@
     "title": "Lectores IoT",
     "subtitle": "Lectores NFC registrados en la Sede San Miguel.",
     "tableTitle": "Lectores",
-    "tableSubtitle": "La última conexión se calcula con la hora simulada.",
+    "tableSubtitle": "Estado y última conexión que informa el servidor (se actualiza cada 5 s).",
     "emptyTitle": "No hay lectores que coincidan",
     "emptyMessage": "Prueba con otro ID o cambia los filtros.",
     "neverSeen": "Sin comunicación aún",
@@ -458,7 +458,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Resumen operativo de la Sede San Miguel para el día actual (hora simulada).",
+    "subtitle": "Resumen operativo de la Sede San Miguel para el día actual (hora del campus).",
     "live": "En vivo · hora del campus {{time}}",
     "hourTooltip": "{{hour}}:00 · {{count}} lecturas",
     "kpis": {
@@ -482,9 +482,9 @@
     },
     "taps": {
       "title": "Lecturas por hora",
-      "subtitle": "{{count}} lecturas NFC hoy hasta la hora simulada",
+      "subtitle": "{{count}} lecturas NFC hoy hasta la hora del campus",
       "emptyTitle": "Aún no hay lecturas hoy",
-      "emptyMessage": "Pasa una tarjeta en el simulador para ver la actividad."
+      "emptyMessage": "Pasa una tarjeta en un lector o en el simulador para ver la actividad."
     },
     "credentials": {
       "title": "Credenciales por estado",

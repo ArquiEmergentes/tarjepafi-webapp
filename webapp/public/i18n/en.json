@@ -23,7 +23,7 @@
     "next": "Next page",
     "reasonRequired": "Enter a reason to continue.",
     "loadErrorTitle": "We couldn't load this section",
-    "loadError": "We couldn't load the information. Check that the API is running and try again.",
+    "loadError": "We couldn't load the information. If the server is starting it can take up to a minute; try again.",
     "saveError": "We couldn't save your changes. Please try again."
   },
   "nav": {
@@ -83,7 +83,7 @@
       "INVALID_EMAIL": "Enter a valid institutional email.",
       "INVALID_CREDENTIALS": "Incorrect email or password.",
       "ACCOUNT_DISABLED": "Your account is not enabled. Contact the administrator.",
-      "NETWORK": "We couldn't reach the server. Check that the API is running and try again."
+      "NETWORK": "We couldn't reach the server. Check your connection and try again."
     },
     "sessionExpired": "Your session expired. Sign in again."
   },
@@ -258,7 +258,7 @@
     "run": "Run verification",
     "term": "Term",
     "deadline": "Enrollment deadline",
-    "now": "Current date (simulated)",
+    "now": "Campus time",
     "deadlineState": "Deadline",
     "deadlinePassed": "Deadline passed",
     "deadlineOpen": "Within the deadline",
@@ -284,7 +284,7 @@
     "title": "IoT readers",
     "subtitle": "NFC readers registered at the San Miguel Campus.",
     "tableTitle": "Readers",
-    "tableSubtitle": "Last connection is calculated with the simulated time.",
+    "tableSubtitle": "Status and last connection reported by the server (refreshes every 5 s).",
     "emptyTitle": "No readers match",
     "emptyMessage": "Try another ID or change the filters.",
     "neverSeen": "No communication yet",
@@ -458,7 +458,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Operational summary of the San Miguel Campus for the current day (simulated time).",
+    "subtitle": "Operational summary of the San Miguel Campus for the current day (campus time).",
     "live": "Live · campus time {{time}}",
     "hourTooltip": "{{hour}}:00 · {{count}} taps",
     "kpis": {
@@ -482,9 +482,9 @@
     },
     "taps": {
       "title": "Taps per hour",
-      "subtitle": "{{count}} NFC taps today up to the simulated time",
+      "subtitle": "{{count}} NFC taps today up to the campus time",
       "emptyTitle": "No taps today yet",
-      "emptyMessage": "Tap a card in the simulator to see activity."
+      "emptyMessage": "Tap a card on a reader or in the simulator to see the activity."
     },
     "credentials": {
       "title": "Credentials by status",

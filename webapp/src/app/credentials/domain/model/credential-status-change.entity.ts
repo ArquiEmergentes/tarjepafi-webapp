@@ -18,7 +18,7 @@ export interface CredentialStatusChangeProps {
   note?: string | null;
 }
 
-/** Entrada del historial de estados (`credentialStatusHistory`). */
+/** Entrada del historial de estados de una tarjeta (`GET /credentials/{id}/history`). */
 export class CredentialStatusChange {
   readonly id: string;
   readonly credentialId: string;
