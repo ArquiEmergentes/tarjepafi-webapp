@@ -4,10 +4,6 @@ import { environment } from '../../../environments/environment';
 import { BaseAssembler } from './base-assembler';
 import { CursorPage, mapPage } from './cursor-page';
 
-export interface BaseResource {
-  id: string;
-}
-
 export type QueryValue = string | number | boolean | null | readonly (string | number)[];
 export type Query = Record<string, QueryValue | undefined>;
 
@@ -44,7 +40,7 @@ export abstract class BaseApiEndpoint<TEntity, TResource> {
   protected constructor(
     protected readonly http: HttpClient,
     collection: string,
-    protected readonly assembler: Pick<BaseAssembler<TEntity, TResource>, 'toEntityFromResource'>,
+    protected readonly assembler: BaseAssembler<TEntity, TResource>,
   ) {
     this.endpointUrl = apiUrl(collection);
   }
@@ -98,23 +94,5 @@ export abstract class BaseApiEndpoint<TEntity, TResource> {
   /** URL de un recurso o de una sub-ruta: `/recurso/{id}/history`. */
   protected url(...segments: string[]): string {
     return [this.endpointUrl, ...segments.map((s) => encodeURIComponent(s))].join('/');
-  }
-
-  /**
-   * @deprecated Alta con el cuerpo completo de la entidad, heredada de json-server. Se elimina al migrar
-   * cada contexto a las rutas de la API (fases 2 a 6); no usar en código nuevo.
-   */
-  create(entity: TEntity): Observable<TEntity> {
-    return this.post(this.legacyResource(entity));
-  }
-
-  /** @deprecated Ver `create`. */
-  update(entity: TEntity & { id: string }): Observable<TEntity> {
-    return this.http.put<TResource>(this.url(entity.id), this.legacyResource(entity)).pipe(map(this.toEntity));
-  }
-
-  private legacyResource(entity: TEntity): unknown {
-    const full = this.assembler as Partial<BaseAssembler<TEntity, TResource>>;
-    return full.toResourceFromEntity ? full.toResourceFromEntity(entity) : entity;
   }
 }

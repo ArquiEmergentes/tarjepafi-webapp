@@ -54,7 +54,8 @@ describe('errorMessageKey', () => {
   it('usa el estado HTTP cuando no hay code', () => {
     expect(errorMessageKey(problem(403, null))).toBe('errors.FORBIDDEN');
     expect(errorMessageKey(problem(404, null))).toBe('errors.NOT_FOUND');
-    expect(errorMessageKey(problem(500, null))).toBe('errors.UNKNOWN');
+    expect(errorMessageKey(problem(500, null))).toBe('errors.SERVER');
+    expect(errorMessageKey(problem(400, { detail: 'Failed to read request' }))).toBe('errors.BAD_REQUEST');
   });
 
   it('tiene mensajes para la red y el timeout', () => {

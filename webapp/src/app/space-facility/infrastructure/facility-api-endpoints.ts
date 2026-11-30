@@ -45,10 +45,21 @@ export class AccessRecordsApiEndpoint extends BaseApiEndpoint<AccessRecord, Acce
   }
 }
 
-/** `GET /work-shifts` (solo ADMIN): jornadas del personal. */
+export interface WorkShiftFilters {
+  cardHolderId?: string | null;
+  status?: 'OPEN' | 'CLOSED' | null;
+  /** `yyyy-MM-dd`. */
+  date?: string | null;
+}
+
+/** `GET /work-shifts` (solo ADMIN): jornadas del personal, de la más reciente a la más antigua. */
 @Injectable({ providedIn: 'root' })
 export class WorkShiftsApiEndpoint extends BaseApiEndpoint<WorkShift, WorkShiftResource> {
   constructor() {
     super(inject(HttpClient), 'work-shifts', new WorkShiftAssembler());
+  }
+
+  search(filters: WorkShiftFilters = {}): Observable<WorkShift[]> {
+    return this.getAll({ cardHolderId: filters.cardHolderId, status: filters.status, date: filters.date });
   }
 }

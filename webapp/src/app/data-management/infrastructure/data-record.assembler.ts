@@ -4,10 +4,15 @@ import { DataRecordResource } from './data-record.resource';
 
 export class DataRecordAssembler implements BaseAssembler<DataRecord, DataRecordResource> {
   toEntityFromResource(r: DataRecordResource): DataRecord {
-    return new DataRecord({ ...r, payload: r.payload ?? {} });
-  }
-
-  toResourceFromEntity(e: DataRecord): DataRecordResource {
-    return { ...e.toProps() };
+    return new DataRecord({
+      id: r.id,
+      eventId: r.eventId,
+      sourceContext: r.sourceContext,
+      dataType: r.dataType,
+      subjectId: r.subjectId,
+      occurredAt: r.occurredAt,
+      recordedAt: r.recordedAt,
+      payload: r.payload ?? {},
+    });
   }
 }

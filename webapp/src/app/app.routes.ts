@@ -51,6 +51,18 @@ export const routes: Routes = [
             loadChildren: () => import('./space-facility/presentation/space-facility.routes').then((m) => m.ACCESS_RECORDS_ROUTES),
           },
           {
+            path: 'spaces',
+            loadChildren: () => import('./space-facility/presentation/space-facility.routes').then((m) => m.SPACES_ROUTES),
+          },
+          {
+            path: 'reservations',
+            loadChildren: () => import('./space-facility/presentation/space-facility.routes').then((m) => m.RESERVATIONS_ROUTES),
+          },
+          {
+            path: 'work-shifts',
+            loadChildren: () => import('./space-facility/presentation/space-facility.routes').then((m) => m.WORK_SHIFTS_ROUTES),
+          },
+          {
             path: 'reports',
             loadChildren: () => import('./data-management/presentation/data-management.routes').then((m) => m.REPORTS_ROUTES),
           },

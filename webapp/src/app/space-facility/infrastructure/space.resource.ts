@@ -1,14 +1,15 @@
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
-import { AccessPolicy, HolderRole, SpaceStatus, SpaceType } from '../domain/model/space.entity';
+import { AccessPolicy, HolderRole, SpaceProps, SpaceType } from '../domain/model/space.entity';
 
-export interface SpaceResource extends BaseResource {
+export type SpaceResource = SpaceProps;
+
+/** Cuerpo de `POST /spaces`. */
+export interface CreateSpaceBody {
   code: string;
   name: string;
-  type: SpaceType;
+  type: SpaceType | null;
   building: string;
-  floor: number;
-  capacity: number;
-  status: SpaceStatus;
-  accessPolicy: AccessPolicy;
+  floor: number | null;
+  capacity: number | null;
+  accessPolicy: AccessPolicy | null;
   allowedRoles: HolderRole[];
 }

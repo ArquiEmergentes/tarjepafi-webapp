@@ -94,6 +94,8 @@ export function errorMessageKey(problem: ApiProblem): string {
   if (problem.status === 403) return 'errors.FORBIDDEN';
   if (problem.status === 404) return 'errors.NOT_FOUND';
   if (problem.status === 409) return 'errors.CONFLICT';
+  if (problem.status === 400) return 'errors.BAD_REQUEST';
+  if (problem.status >= 500) return 'errors.SERVER';
   return 'errors.UNKNOWN';
 }
 

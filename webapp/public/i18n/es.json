@@ -46,8 +46,12 @@
       "iot": "Infraestructura IoT",
       "data": "Datos",
       "teaching": "Docencia",
-      "account": "Cuenta"
-    }
+      "account": "Cuenta",
+      "spaces": "Espacios y personal"
+    },
+    "spaces": "Espacios",
+    "reservations": "Reservas",
+    "workShifts": "Jornadas del personal"
   },
   "header": {
     "campus": "Sede San Miguel",
@@ -596,6 +600,78 @@
     "duplicateEvent": "Evento ya procesado · no se registró de nuevo"
   },
   "spaces": {
+    "title": "Espacios",
+    "subtitle": "Aulas, laboratorios, áreas restringidas y entradas del campus: su política de acceso y su estado.",
+    "searchPlaceholder": "Código, nombre o edificio",
+    "tableTitle": "Espacios del campus",
+    "tableSubtitle": "{{count}} espacios",
+    "emptyTitle": "No hay espacios con esos filtros",
+    "emptyMessage": "Cambia los filtros o registra un espacio nuevo.",
+    "noRoles": "Ningún rol",
+    "kpis": {
+      "total": "Espacios",
+      "maintenance": "En mantenimiento",
+      "occupied": "Ocupados (reserva en uso)",
+      "reservable": "Con reserva obligatoria"
+    },
+    "columns": {
+      "space": "Espacio",
+      "location": "Ubicación",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "fields": {
+      "code": "Código",
+      "name": "Nombre",
+      "type": "Tipo",
+      "building": "Edificio",
+      "floor": "Piso",
+      "capacity": "Capacidad",
+      "accessPolicy": "Política de acceso",
+      "allowedRoles": "Roles permitidos"
+    },
+    "policies": {
+      "OPEN": "Abierto",
+      "RESTRICTED": "Restringido",
+      "RESERVATION_REQUIRED": "Con reserva"
+    },
+    "policyHints": {
+      "OPEN": "Entran los roles permitidos.",
+      "RESTRICTED": "Entran los roles permitidos; las excepciones de cada tarjeta mandan.",
+      "RESERVATION_REQUIRED": "Solo entra quien tenga una reserva en curso y pase su tarjeta."
+    },
+    "create": {
+      "open": "Registrar espacio",
+      "title": "Registrar espacio",
+      "subtitle": "El espacio queda Disponible.",
+      "submit": "Registrar",
+      "done": "Espacio {{code}} registrado."
+    },
+    "policy": {
+      "open": "Política de acceso",
+      "title": "Política de acceso",
+      "choose": "Elige cómo se entra al espacio.",
+      "done": "Política de {{code}} actualizada. Las lecturas siguientes la usan."
+    },
+    "maintenance": {
+      "MAINTENANCE": {
+        "short": "Poner en mantenimiento",
+        "title": "Poner en mantenimiento",
+        "message": "Las lecturas en {{code}} · {{name}} se denegarán hasta que vuelva a estar disponible.",
+        "confirm": "Poner en mantenimiento",
+        "done": "{{code}} está en mantenimiento."
+      },
+      "AVAILABLE": {
+        "short": "Habilitar",
+        "title": "Habilitar espacio",
+        "message": "{{code}} · {{name}} volverá a admitir accesos según su política.",
+        "confirm": "Habilitar",
+        "done": "{{code}} vuelve a estar disponible."
+      }
+    },
+    "errors": {
+      "required": "Completa este campo."
+    },
     "types": {
       "CLASSROOM": "Aula",
       "CAMPUS_ENTRANCE": "Entrada del campus",
@@ -604,7 +680,8 @@
       "LABORATORY": "Laboratorio",
       "LIBRARY": "Biblioteca",
       "MEETING_ROOM": "Sala de reuniones",
-      "STUDY_CUBICLE": "Cubículo de estudio"
+      "STUDY_CUBICLE": "Cubículo de estudio",
+      "EVENT_VENUE": "Recinto de eventos"
     }
   },
   "simulator": {
@@ -959,7 +1036,9 @@
     "CONFLICT": "La acción no se pudo completar por el estado actual. Recarga e inténtalo de nuevo.",
     "NETWORK": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
     "TIMEOUT": "El servidor tardó demasiado en responder. Inténtalo de nuevo.",
-    "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo."
+    "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+    "BAD_REQUEST": "La solicitud no es válida. Revisa los datos ingresados.",
+    "SERVER": "El servidor tuvo un error al procesar la solicitud. Inténtalo de nuevo o avisa al equipo del backend."
   },
   "connection": {
     "connecting": "Conectando con el servidor…",
@@ -981,5 +1060,91 @@
   "portalInfo": {
     "greeting": "Hola, {{name}}",
     "message": "Tu credencial TarjePAFI funciona en los lectores del campus. La plataforma web es para administración y docentes."
+  },
+  "reservations": {
+    "title": "Reservas",
+    "subtitle": "Reserva espacios para estudiantes y personal, y sigue su uso.",
+    "explain": "El titular debe pasar su tarjeta por el lector del espacio entre el inicio de la reserva y los 10 minutos siguientes. Si no lo hace, la reserva se libera (Liberada) y el horario vuelve a estar disponible.",
+    "rule": "Check-in con la tarjeta en el lector del espacio dentro de los 10 minutos siguientes al inicio, o la reserva se libera.",
+    "live": "En vivo (cada 5 s)",
+    "active": {
+      "title": "En curso ahora",
+      "subtitle": "Reservas confirmadas o en uso cuyo horario contiene la hora del campus.",
+      "emptyTitle": "No hay reservas en curso",
+      "emptyMessage": "Las reservas aparecerán aquí durante su horario."
+    },
+    "bySpace": {
+      "title": "Reservas del espacio",
+      "emptyTitle": "Sin reservas en esas fechas",
+      "emptyMessage": "Elige otro espacio o rango, o crea una reserva."
+    },
+    "fields": {
+      "code": "Código",
+      "space": "Espacio",
+      "holder": "Titular",
+      "slot": "Horario",
+      "status": "Estado",
+      "from": "Desde",
+      "to": "Hasta",
+      "start": "Inicio",
+      "end": "Fin",
+      "checkInWindowEnd": "Check-in hasta",
+      "checkedInAt": "Check-in",
+      "createdAt": "Creada"
+    },
+    "create": {
+      "open": "Nueva reserva",
+      "title": "Nueva reserva",
+      "subtitle": "Reserva un horario para un titular.",
+      "holderPlaceholder": "Busca por nombre o código",
+      "submit": "Reservar",
+      "done": "Reserva {{code}} confirmada."
+    },
+    "detail": {
+      "open": "Detalle"
+    },
+    "cancel": {
+      "short": "Cancelar",
+      "title": "Cancelar reserva",
+      "message": "La reserva {{code}} quedará cancelada y el horario volverá a estar libre.",
+      "confirm": "Cancelar reserva",
+      "done": "Reserva {{code}} cancelada."
+    }
+  },
+  "workShifts": {
+    "title": "Jornadas del personal",
+    "subtitle": "Entrada y salida del personal por los torniquetes del campus, y su tiempo dentro.",
+    "tableTitle": "Jornadas",
+    "tableSubtitle": "Se abren al entrar al campus y se cierran al salir, con la tarjeta.",
+    "emptyTitle": "No hay jornadas con esos filtros",
+    "emptyMessage": "Cambia el trabajador, el estado o la fecha.",
+    "fields": {
+      "holder": "Trabajador",
+      "status": "Estado",
+      "date": "Fecha"
+    },
+    "columns": {
+      "entry": "Entrada",
+      "exit": "Salida",
+      "worked": "Trabajado",
+      "duration": "Duración"
+    },
+    "kpis": {
+      "shifts": "Jornadas",
+      "open": "Abiertas",
+      "openCaption": "Trabajadores dentro del campus",
+      "worked": "Tiempo trabajado",
+      "workedCaption": "Suma de las jornadas cerradas"
+    },
+    "presences": {
+      "title": "Presencias en el campus",
+      "pickTitle": "Elige un trabajador",
+      "pickHolder": "Elige un trabajador en el filtro para ver sus estadías y el total de horas.",
+      "total": "Total en el rango: {{total}} (las estadías abiertas no suman).",
+      "inside": "Sigue dentro",
+      "emptyTitle": "Sin estadías en el rango",
+      "emptyMessage": "No hay entradas registradas en esas fechas."
+    },
+    "clearDate": "Quitar la fecha"
   }
 }

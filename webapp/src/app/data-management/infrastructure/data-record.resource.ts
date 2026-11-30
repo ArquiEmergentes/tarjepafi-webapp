@@ -1,7 +1,9 @@
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
 import { DataType, SourceContext } from '../domain/model/data-record.entity';
 
-export interface DataRecordResource extends BaseResource {
+/** `DataRecord` de la API (`readings.recent` del dashboard). */
+export interface DataRecordResource {
+  id: string;
+  cursor?: string | number;
   eventId: string;
   sourceContext: SourceContext;
   dataType: DataType;

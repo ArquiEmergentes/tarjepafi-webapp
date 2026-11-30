@@ -3,7 +3,7 @@ import { Observable, map, tap } from 'rxjs';
 import { Space } from '../domain/model/space.entity';
 import { SpacesApiEndpoint } from '../infrastructure/spaces-api-endpoint';
 
-/** Catálogo de espacios de solo lectura para otros contextos (que solo guardan el `spaceId`). */
+/** Catálogo de espacios compartido por los contextos que solo guardan el `spaceId`. */
 @Injectable({ providedIn: 'root' })
 export class SpaceCatalog {
   private readonly api = inject(SpacesApiEndpoint);
@@ -17,6 +17,13 @@ export class SpaceCatalog {
     return this.api.getAll().pipe(
       map((list) => [...list].sort((a, b) => a.code.localeCompare(b.code))),
       tap((list) => this.items.set(list)),
+    );
+  }
+
+  /** Refleja un espacio que devolvió la API tras crearlo o cambiarlo. */
+  upsert(space: Space): void {
+    this.items.update((list) =>
+      [...list.filter((s) => s.id !== space.id), space].sort((a, b) => a.code.localeCompare(b.code)),
     );
   }
 }

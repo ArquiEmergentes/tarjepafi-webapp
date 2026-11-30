@@ -37,6 +37,14 @@ export const NAVIGATION: Record<SessionRole, NavSection[]> = {
       ],
     },
     {
+      titleKey: 'nav.sections.spaces',
+      items: [
+        { labelKey: 'nav.spaces', icon: 'location_city', route: '/admin/spaces' },
+        { labelKey: 'nav.reservations', icon: 'event_available', route: '/admin/reservations' },
+        { labelKey: 'nav.workShifts', icon: 'badge', route: '/admin/work-shifts' },
+      ],
+    },
+    {
       titleKey: 'nav.sections.data',
       items: [{ labelKey: 'nav.reports', icon: 'bar_chart', route: '/admin/reports' }],
     },

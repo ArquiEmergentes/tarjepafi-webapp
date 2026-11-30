@@ -46,8 +46,12 @@
       "iot": "IoT infrastructure",
       "data": "Data",
       "teaching": "Teaching",
-      "account": "Account"
-    }
+      "account": "Account",
+      "spaces": "Spaces and staff"
+    },
+    "spaces": "Spaces",
+    "reservations": "Reservations",
+    "workShifts": "Staff shifts"
   },
   "header": {
     "campus": "San Miguel Campus",
@@ -596,6 +600,78 @@
     "duplicateEvent": "Event already processed · not recorded again"
   },
   "spaces": {
+    "title": "Spaces",
+    "subtitle": "Classrooms, labs, restricted areas and campus entrances: their access policy and status.",
+    "searchPlaceholder": "Code, name or building",
+    "tableTitle": "Campus spaces",
+    "tableSubtitle": "{{count}} spaces",
+    "emptyTitle": "No spaces match those filters",
+    "emptyMessage": "Change the filters or register a new space.",
+    "noRoles": "No roles",
+    "kpis": {
+      "total": "Spaces",
+      "maintenance": "Under maintenance",
+      "occupied": "Occupied (reservation in use)",
+      "reservable": "Reservation required"
+    },
+    "columns": {
+      "space": "Space",
+      "location": "Location",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "building": "Building",
+      "floor": "Floor",
+      "capacity": "Capacity",
+      "accessPolicy": "Access policy",
+      "allowedRoles": "Allowed roles"
+    },
+    "policies": {
+      "OPEN": "Open",
+      "RESTRICTED": "Restricted",
+      "RESERVATION_REQUIRED": "Reservation"
+    },
+    "policyHints": {
+      "OPEN": "The allowed roles get in.",
+      "RESTRICTED": "The allowed roles get in; each card exception wins.",
+      "RESERVATION_REQUIRED": "Only someone with a reservation in progress who taps their card gets in."
+    },
+    "create": {
+      "open": "Register space",
+      "title": "Register space",
+      "subtitle": "The space starts as Available.",
+      "submit": "Register",
+      "done": "Space {{code}} registered."
+    },
+    "policy": {
+      "open": "Access policy",
+      "title": "Access policy",
+      "choose": "Choose how people get into the space.",
+      "done": "Policy of {{code}} updated. Next taps use it."
+    },
+    "maintenance": {
+      "MAINTENANCE": {
+        "short": "Start maintenance",
+        "title": "Start maintenance",
+        "message": "Taps at {{code}} · {{name}} will be denied until it is available again.",
+        "confirm": "Start maintenance",
+        "done": "{{code}} is under maintenance."
+      },
+      "AVAILABLE": {
+        "short": "Make available",
+        "title": "Make space available",
+        "message": "{{code}} · {{name}} will admit access again according to its policy.",
+        "confirm": "Make available",
+        "done": "{{code}} is available again."
+      }
+    },
+    "errors": {
+      "required": "Fill in this field."
+    },
     "types": {
       "CLASSROOM": "Classroom",
       "CAMPUS_ENTRANCE": "Campus entrance",
@@ -604,7 +680,8 @@
       "LABORATORY": "Laboratory",
       "LIBRARY": "Library",
       "MEETING_ROOM": "Meeting room",
-      "STUDY_CUBICLE": "Study cubicle"
+      "STUDY_CUBICLE": "Study cubicle",
+      "EVENT_VENUE": "Event venue"
     }
   },
   "simulator": {
@@ -959,7 +1036,9 @@
     "CONFLICT": "The action couldn't be completed in the current state. Reload and try again.",
     "NETWORK": "We couldn't reach the server. Check your connection and try again.",
     "TIMEOUT": "The server took too long to answer. Try again.",
-    "UNKNOWN": "Something went wrong. Try again."
+    "UNKNOWN": "Something went wrong. Try again.",
+    "BAD_REQUEST": "The request is not valid. Check the data you entered.",
+    "SERVER": "The server failed to process the request. Try again or tell the backend team."
   },
   "connection": {
     "connecting": "Connecting to the server…",
@@ -981,5 +1060,91 @@
   "portalInfo": {
     "greeting": "Hi, {{name}}",
     "message": "Your TarjePAFI credential works on the campus readers. The web platform is for administration and teachers."
+  },
+  "reservations": {
+    "title": "Reservations",
+    "subtitle": "Reserve spaces for students and staff, and follow their use.",
+    "explain": "The holder must tap their card at the reader of the space between the start of the reservation and 10 minutes later. Otherwise the reservation is released (Released) and the slot is free again.",
+    "rule": "Check in with the card at the reader of the space within 10 minutes after the start, or the reservation is released.",
+    "live": "Live (every 5 s)",
+    "active": {
+      "title": "In progress now",
+      "subtitle": "Confirmed or in-use reservations whose slot contains the campus time.",
+      "emptyTitle": "No reservations in progress",
+      "emptyMessage": "Reservations will show up here during their slot."
+    },
+    "bySpace": {
+      "title": "Reservations of the space",
+      "emptyTitle": "No reservations on those dates",
+      "emptyMessage": "Choose another space or range, or create a reservation."
+    },
+    "fields": {
+      "code": "Code",
+      "space": "Space",
+      "holder": "Holder",
+      "slot": "Slot",
+      "status": "Status",
+      "from": "From",
+      "to": "To",
+      "start": "Start",
+      "end": "End",
+      "checkInWindowEnd": "Check-in until",
+      "checkedInAt": "Check-in",
+      "createdAt": "Created"
+    },
+    "create": {
+      "open": "New reservation",
+      "title": "New reservation",
+      "subtitle": "Reserve a slot for a holder.",
+      "holderPlaceholder": "Search by name or code",
+      "submit": "Reserve",
+      "done": "Reservation {{code}} confirmed."
+    },
+    "detail": {
+      "open": "Details"
+    },
+    "cancel": {
+      "short": "Cancel",
+      "title": "Cancel reservation",
+      "message": "Reservation {{code}} will be cancelled and the slot will be free again.",
+      "confirm": "Cancel reservation",
+      "done": "Reservation {{code}} cancelled."
+    }
+  },
+  "workShifts": {
+    "title": "Staff shifts",
+    "subtitle": "Staff entry and exit through the campus turnstiles, and their time inside.",
+    "tableTitle": "Shifts",
+    "tableSubtitle": "They open when entering the campus and close when leaving, with the card.",
+    "emptyTitle": "No shifts match those filters",
+    "emptyMessage": "Change the staff member, status or date.",
+    "fields": {
+      "holder": "Staff member",
+      "status": "Status",
+      "date": "Date"
+    },
+    "columns": {
+      "entry": "Entry",
+      "exit": "Exit",
+      "worked": "Worked",
+      "duration": "Duration"
+    },
+    "kpis": {
+      "shifts": "Shifts",
+      "open": "Open",
+      "openCaption": "Staff inside the campus",
+      "worked": "Time worked",
+      "workedCaption": "Sum of the closed shifts"
+    },
+    "presences": {
+      "title": "Campus presences",
+      "pickTitle": "Choose a staff member",
+      "pickHolder": "Choose a staff member in the filter to see their stays and the total hours.",
+      "total": "Total in the range: {{total}} (open stays are not added).",
+      "inside": "Still inside",
+      "emptyTitle": "No stays in the range",
+      "emptyMessage": "There are no entries on those dates."
+    },
+    "clearDate": "Clear the date"
   }
 }
