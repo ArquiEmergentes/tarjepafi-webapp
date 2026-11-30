@@ -6,7 +6,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CREDENTIAL_STATUSES } from '../../../../credentials/domain/model/credential.entity';
 import { READER_STATUSES } from '../../../../iot-monitoring/domain/model/reader.entity';
-import { SpaceCatalog } from '../../../../space-facility/application/space-catalog.service';
 import { LanguageService } from '../../../../shared/application/language.service';
 import { POLL_INTERVALS, PollingService } from '../../../../shared/application/polling.service';
 import { LocalDateTime, toDisplayDate } from '../../../../shared/domain/date-time';
@@ -17,8 +16,8 @@ import { KpiCard } from '../../../../shared/presentation/components/kpi-card/kpi
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
 import { Skeleton } from '../../../../shared/presentation/components/skeleton/skeleton';
 import { StatusBadge, badgeStyle } from '../../../../shared/presentation/components/status-badge/status-badge';
+import { ReadersStore } from '../../../../iot-monitoring/application/readers.store';
 import { DashboardQuery, DashboardSnapshot } from '../../../application/dashboard.query';
-import { DataRecord } from '../../../domain/model/data-record.entity';
 
 /** Estados de asistencia en el orden en que se muestran. */
 const ATTENDANCE_STATUSES = ['PRESENT', 'LATE', 'JUSTIFIED', 'ABSENT', 'PENDING'] as const;
@@ -38,7 +37,7 @@ const ATTENDANCE_STATUSES = ['PRESENT', 'LATE', 'JUSTIFIED', 'ABSENT', 'PENDING'
 })
 export class DashboardPage {
   private readonly query = inject(DashboardQuery);
-  private readonly spaces = inject(SpaceCatalog);
+  private readonly readers = inject(ReadersStore);
   private readonly translate = inject(TranslateService);
   private readonly polling = inject(PollingService);
   protected readonly lang = inject(LanguageService);
@@ -104,7 +103,6 @@ export class DashboardPage {
   });
 
   constructor() {
-    if (this.spaces.spaces().length === 0) this.spaces.load().subscribe({ error: () => undefined });
     this.polling
       .every(() => this.query.snapshot(), {
         intervalMs: POLL_INTERVALS.dashboard,
@@ -131,19 +129,12 @@ export class DashboardPage {
     return toDisplayDate(value);
   }
 
-  protected spaceName(spaceId: unknown): string {
-    const id = typeof spaceId === 'string' ? spaceId : '';
-    return this.spaces.byId().get(id)?.name ?? id;
+  protected readerName(readerId: string): string {
+    return this.readers.readers().find((r) => r.id === readerId)?.name ?? readerId;
   }
 
-  /** Datos de una lectura reciente (`CARD_READING`): UID, resultado y motivo. */
-  protected reading(r: DataRecord): { uid: string; outcome: string; reason: string | null; spaceId: string } {
-    const p = r.payload;
-    return {
-      uid: String(p['cardUid'] ?? ''),
-      outcome: String(p['outcome'] ?? ''),
-      reason: typeof p['reason'] === 'string' ? p['reason'] : null,
-      spaceId: String(p['spaceId'] ?? ''),
-    };
+  /** Titular de la tarjeta (nombre y código: hay estudiantes con el mismo nombre). */
+  protected holder(cardUid: string): { fullName: string; code: string } | null {
+    return this.query.holderOf(cardUid);
   }
 }

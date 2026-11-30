@@ -93,7 +93,7 @@
                 <mat-option [value]="c.cardUid">
                   <span class="opt">
                     <strong>{{ c.holder?.fullName ?? ('credentials.unlinked' | translate) }}</strong>
-                    <small>{{ c.cardUid }} · {{ c.holder ? ('roles.' + c.holder.role | translate) : '—' }} · {{ 'status.credential.' + c.status | translate }}</small>
+                    <small>{{ c.holder ? c.holder.code + ' · ' : '' }}{{ c.cardUid }} · {{ c.holder ? ('roles.' + c.holder.role | translate) : '—' }} · {{ 'status.credential.' + c.status | translate }}</small>
                   </span>
                 </mat-option>
               }

@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom, map } from 'rxjs';
 import { POLL_INTERVALS, PollingService } from '../../shared/application/polling.service';
 import { CardTapEvent } from '../domain/model/card-tap-event.entity';
 import { ReadersApiEndpoint, TapEventsApiEndpoint } from '../infrastructure/iot-api-endpoints';
@@ -67,6 +67,11 @@ export class NfcSimulator {
         }
         void this.refreshPending();
       });
+  }
+
+  /** Las últimas lecturas del campus (simulador y Wokwi), de la más nueva a la más antigua. */
+  recent(limit: number): Observable<CardTapEvent[]> {
+    return this.tapsApi.page(null, null, limit).pipe(map((page) => [...page.items].sort(byCursorDesc).slice(0, limit)));
   }
 
   /** Una lectura que llegó `PENDING` no vuelve con su resultado en el polling: se consulta por id. */

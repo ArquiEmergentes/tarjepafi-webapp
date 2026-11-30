@@ -227,7 +227,11 @@ export class SimulatorPage implements OnInit {
   }
 
   protected readonly readerNameFn = (id: string): string => this.readerName(id);
-  protected readonly holderNameFn = (uid: string): string | null => this.holderName(uid);
+  /** En la tabla va también el código: hay titulares con el mismo nombre. */
+  protected readonly holderNameFn = (uid: string): string | null => {
+    const holder = this.cardByUid().get(uid.toUpperCase())?.holder;
+    return holder ? `${holder.fullName} · ${holder.code}` : null;
+  };
 
   protected readerName(id: string): string {
     return this.readers().find((r) => r.id === id)?.name ?? id;

@@ -145,25 +145,28 @@
               </tr>
             </thead>
             <tbody>
-              @for (r of d.readings.recent; track r.id) {
-                @let x = reading(r);
+              @for (e of d.readings.recent; track e.id) {
+                @let h = holder(e.cardUid);
                 <tr>
-                  <td class="nowrap mono">{{ date(r.occurredAt) | date: 'HH:mm:ss' : 'UTC' }}</td>
+                  <td class="nowrap mono">{{ date(e.tappedAt) | date: 'HH:mm:ss' : 'UTC' }}</td>
                   <td>
                     <span class="stack">
-                      <strong class="uid">{{ x.uid }}</strong>
-                      @if (x.reason) {
-                        <small>{{ 'accessRecords.reasons.' + x.reason | translate }}</small>
-                      }
+                      <strong>{{ h ? h.fullName : ('simulator.history.unknownHolder' | translate) }}</strong>
+                      <small class="uid">{{ h ? h.code + ' · ' : '' }}{{ e.cardUid }}</small>
                     </span>
                   </td>
                   <td>
                     <span class="stack">
-                      <strong>{{ spaceName(x.spaceId) }}</strong>
-                      <small>{{ r.subjectId }}</small>
+                      <strong>{{ readerName(e.readerId) }}</strong>
+                      <small>{{ e.readerId }}</small>
                     </span>
                   </td>
-                  <td><tp-status-badge kind="reading" [status]="x.outcome" /></td>
+                  <td>
+                    <span class="stack">
+                      <tp-status-badge kind="outcome" [status]="e.outcome" />
+                      <small>{{ e.isPending() ? ('simulator.screen.pending' | translate) : e.displayMessage }}</small>
+                    </span>
+                  </td>
                 </tr>
               }
             </tbody>
