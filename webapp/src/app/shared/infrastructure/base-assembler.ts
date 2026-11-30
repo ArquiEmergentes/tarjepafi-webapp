@@ -1,12 +1,7 @@
-/** Traduce entre recursos (DTO de la API) y entidades del dominio. */
+/**
+ * Traduce un recurso de la API (DTO) a una entidad del dominio. Solo hay una dirección: el frontend envía
+ * cuerpos de comando propios de cada ruta (acciones, altas), nunca la entidad completa.
+ */
 export interface BaseAssembler<TEntity, TResource> {
   toEntityFromResource(resource: TResource): TEntity;
-  toResourceFromEntity(entity: TEntity): TResource;
-}
-
-export function toEntities<TEntity, TResource>(
-  assembler: BaseAssembler<TEntity, TResource>,
-  resources: TResource[],
-): TEntity[] {
-  return resources.map((r) => assembler.toEntityFromResource(r));
 }

@@ -13,10 +13,10 @@ import { PageHeader } from '../../../../shared/presentation/components/page-head
 import { Skeleton } from '../../../../shared/presentation/components/skeleton/skeleton';
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
-import { MeetingRow, TeacherWorkspace } from '../../../application/teacher-workspace.service';
-import { injectTeacherId } from '../../teacher-context';
+import { TeacherWorkspace } from '../../../application/teacher-workspace.service';
+import { MeetingRow } from '../../../domain/model/class-session-views';
 
-/** D4 · Mis reuniones (US21): reuniones y capacitaciones con su asistencia. */
+/** D4 · Mis reuniones (US21): `GET /class-sessions/meetings/mine`, reuniones y capacitaciones con su marca. */
 @Component({
   selector: 'tp-my-meetings',
   imports: [DatePipe, MatButtonModule, MatIconModule, TranslatePipe, EmptyState, PageHeader, Skeleton, StatusBadge],
@@ -90,7 +90,6 @@ export class MyMeetingsPage implements OnInit {
   private readonly clock = inject(SimulatedClock);
   private readonly toast = inject(ToastService);
   protected readonly lang = inject(LanguageService);
-  private readonly teacherId = injectTeacherId();
 
   protected readonly rows = signal<MeetingRow[]>([]);
   protected readonly loading = signal(true);
@@ -102,12 +101,10 @@ export class MyMeetingsPage implements OnInit {
   }
 
   protected async load(): Promise<void> {
-    const teacherId = this.teacherId();
-    if (!teacherId) return;
     this.loading.set(true);
     this.failed.set(false);
     try {
-      const [rows] = await Promise.all([this.workspace.myMeetings(teacherId), firstValueFrom(this.spaces.load())]);
+      const [rows] = await Promise.all([this.workspace.myMeetings(), firstValueFrom(this.spaces.load())]);
       this.rows.set(rows);
     } catch {
       this.failed.set(true);

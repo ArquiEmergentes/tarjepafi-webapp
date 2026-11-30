@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'brand';
 export type BadgeKind =
   | 'credential' | 'reader' | 'session' | 'attendance' | 'decision' | 'user' | 'report'
-  | 'enrollment' | 'shift' | 'incident' | 'outcome' | 'role' | 'space';
+  | 'enrollment' | 'shift' | 'incident' | 'outcome' | 'role' | 'space' | 'reservation' | 'reading';
 
 export interface BadgeStyle { tone: BadgeTone; icon: string }
 
@@ -34,6 +34,7 @@ const STYLES: Record<BadgeKind, Record<string, BadgeStyle>> = {
     PRESENT: { tone: 'success', icon: 'check_circle' },
     LATE: { tone: 'warning', icon: 'schedule' },
     ABSENT: { tone: 'error', icon: 'cancel' },
+    JUSTIFIED: { tone: 'info', icon: 'assignment_turned_in' },
   },
   decision: {
     GRANTED: { tone: 'success', icon: 'check_circle' },
@@ -62,6 +63,7 @@ const STYLES: Record<BadgeKind, Record<string, BadgeStyle>> = {
     RESOLVED: { tone: 'success', icon: 'check_circle' },
   },
   outcome: {
+    PENDING: { tone: 'neutral', icon: 'hourglass_top' },
     ATTENDANCE: { tone: 'success', icon: 'how_to_reg' },
     ACCESS: { tone: 'info', icon: 'door_open' },
     WORK_SHIFT: { tone: 'brand', icon: 'badge' },
@@ -76,22 +78,52 @@ const STYLES: Record<BadgeKind, Record<string, BadgeStyle>> = {
   space: {
     AVAILABLE: { tone: 'success', icon: 'check_circle' },
     MAINTENANCE: { tone: 'warning', icon: 'build' },
+    OCCUPIED: { tone: 'info', icon: 'person_pin_circle' },
+  },
+  reading: {
+    ACCEPTED: { tone: 'success', icon: 'check_circle' },
+    REJECTED: { tone: 'error', icon: 'cancel' },
+  },
+  reservation: {
+    CONFIRMED: { tone: 'info', icon: 'event_available' },
+    CHECKED_IN: { tone: 'success', icon: 'how_to_reg' },
+    COMPLETED: { tone: 'neutral', icon: 'task_alt' },
+    CANCELLED: { tone: 'neutral', icon: 'event_busy' },
+    FORFEITED: { tone: 'warning', icon: 'timer_off' },
   },
 };
 
-/** Icono y tono de un estado (para que gráficos y badges usen la misma codificación). */
-export function badgeStyle(kind: BadgeKind, status: string): BadgeStyle {
-  return STYLES[kind][status] ?? { tone: 'neutral', icon: 'radio_button_unchecked' };
+/** true si el estado tiene estilo y texto propios; los valores nuevos de la API se muestran en tono neutro. */
+export function isKnownStatus(kind: BadgeKind, status: string): boolean {
+  return status in STYLES[kind];
 }
 
-/** Badge de estado: siempre icono + texto. */
+/** "RESERVATION_REQUIRED" → "Reservation required" (texto de respaldo para valores desconocidos). */
+export function humanizeStatus(status: string): string {
+  const text = status.replace(/_/g, ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Icono y tono de un estado (para que gráficos y badges usen la misma codificación). */
+export function badgeStyle(kind: BadgeKind, status: string): BadgeStyle {
+  return STYLES[kind]?.[status] ?? { tone: 'neutral', icon: 'radio_button_unchecked' };
+}
+
+/**
+ * Badge de estado: siempre icono + texto. Es tolerante a valores nuevos de la API (se anuncian en el changelog):
+ * un estado desconocido se muestra en tono neutro con su propio valor, sin romper la vista.
+ */
 @Component({
   selector: 'tp-status-badge',
   imports: [MatIconModule, TranslatePipe],
   template: `
     <span class="badge" [class]="'badge badge--' + style().tone">
       <mat-icon aria-hidden="true">{{ style().icon }}</mat-icon>
-      <span>{{ label() ?? ('status.' + kind() + '.' + status()) | translate }}</span>
+      @if (label() || known()) {
+        <span>{{ label() ?? ('status.' + kind() + '.' + status()) | translate }}</span>
+      } @else {
+        <span>{{ fallback() }}</span>
+      }
     </span>
   `,
   styles: `
@@ -113,4 +145,6 @@ export class StatusBadge {
   readonly label = input<string>();
 
   protected readonly style = computed<BadgeStyle>(() => badgeStyle(this.kind(), this.status()));
+  protected readonly known = computed(() => isKnownStatus(this.kind(), this.status()));
+  protected readonly fallback = computed(() => humanizeStatus(this.status() ?? ''));
 }

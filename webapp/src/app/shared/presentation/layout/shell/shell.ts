@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SimulatedClock } from '../../../application/simulated-clock.service';
 import { Sidebar } from '../sidebar/sidebar';
 import { TopNav } from '../top-nav/top-nav';
 
@@ -29,6 +30,11 @@ const STORAGE_KEY = 'tp.sidebarCollapsed';
 })
 export class Shell {
   protected readonly collapsed = signal(this.restore());
+
+  constructor() {
+    // Hora del campus (GET /simulation/clock) al día mientras haya sesión abierta.
+    inject(SimulatedClock).watch(inject(DestroyRef));
+  }
 
   protected toggle(): void {
     this.collapsed.update((v) => !v);

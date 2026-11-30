@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe, LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,7 +13,9 @@ import { PageHeader } from '../../../../shared/presentation/components/page-head
 import { Skeleton } from '../../../../shared/presentation/components/skeleton/skeleton';
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
-import { ReportDetail, ReportsStore } from '../../../application/reports.store';
+import { toApiProblem } from '../../../../shared/infrastructure/api-error';
+import { ReportsStore } from '../../../application/reports.store';
+import { ReportDetail } from '../../../infrastructure/reports-api-endpoint';
 import { downloadCsv, reportToCsv } from '../../report-csv';
 
 /** A7 · Detalle del reporte: resumen, desglose por día y exportación CSV. */
@@ -35,6 +37,7 @@ export class ReportDetailPage {
   protected readonly detail = signal<ReportDetail | null>(null);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
+  private destroyed = false;
 
   protected readonly dayColumns = computed<ColumnPoint[]>(() => {
     this.lang.language();
@@ -46,6 +49,7 @@ export class ReportDetailPage {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
     effect(() => {
       const id = this.reportId();
       untracked(() => void this.load(id));
@@ -53,16 +57,23 @@ export class ReportDetailPage {
   }
 
   protected async load(id = this.reportId()): Promise<void> {
-    this.loading.set(true);
+    if (!this.detail()) this.loading.set(true);
     this.failed.set(false);
     try {
       this.detail.set(await this.store.detail(id));
-    } catch {
-      this.failed.set(true);
-      this.toast.errorWithRetry('common.loadError', () => void this.load());
+    } catch (error) {
+      // 404 REPORT_NOT_FOUND → estado "no encontrado"
+      if (toApiProblem(error).status === 404) {
+        this.detail.set(null);
+      } else {
+        this.failed.set(true);
+        this.toast.errorWithRetry('common.loadError', () => void this.load());
+      }
     } finally {
       this.loading.set(false);
     }
+    // Mientras el backend lo genera (~2 s), se vuelve a consultar cada segundo.
+    if (this.detail()?.report.isGenerating() && !this.destroyed) setTimeout(() => !this.destroyed && void this.load(id), 1000);
   }
 
   protected date(value: LocalDateTime | null | undefined): Date | null {

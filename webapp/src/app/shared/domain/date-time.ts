@@ -1,10 +1,29 @@
 /**
- * Fechas del dominio: hora local del campus (Lima) en ISO 8601 sin zona, "YYYY-MM-DDTHH:mm:ss".
- * Se operan como si fueran UTC para que el resultado no dependa de la zona horaria del navegador.
+ * Fechas del dominio: hora local del campus (Lima) en ISO 8601 sin zona, "YYYY-MM-DDTHH:mm:ss", tal como las
+ * envía y las recibe la API. Nunca se convierten con la zona del navegador: se envían y se muestran tal cual,
+ * y cuando hay que operarlas (sumar minutos, formatear con DatePipe) se tratan como UTC para que el resultado
+ * no dependa de dónde esté el navegador.
  */
 export type LocalDateTime = string;
 
 const pad = (n: number): string => String(n).padStart(2, '0');
+
+const LOCAL_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(:\d{2})?/;
+
+/**
+ * Forma canónica "YYYY-MM-DDTHH:mm:ss" para enviar a la API: completa los segundos de un `<input type="datetime-local">`
+ * ("2026-10-07T10:00") y descarta fracciones de segundo. No toca la hora (sin zona ni conversión).
+ */
+export function normalizeLocalDateTime(value: string): LocalDateTime {
+  const m = LOCAL_DATE_TIME.exec(value.trim());
+  if (!m) return value;
+  return `${m[1]}T${m[2]}${m[3] ?? ':00'}`;
+}
+
+/** Valor para un `<input type="datetime-local">`: "2026-10-07T10:00". */
+export function toInputValue(value: LocalDateTime): string {
+  return value ? value.slice(0, 16) : '';
+}
 
 export function toMs(value: LocalDateTime): number {
   return Date.parse(value.length === 10 ? `${value}T00:00:00Z` : `${value.slice(0, 19)}Z`);
@@ -72,7 +91,12 @@ export function elapsedSince(now: LocalDateTime, then: LocalDateTime): { unit: E
   return { unit: 'days', value: Math.floor(seconds / 86400) };
 }
 
-/** Convierte una fecha local a Date para usar DatePipe con timeZone 'UTC'. */
+/**
+ * Fecha local a `Date` para formatearla con DatePipe **siempre con timeZone 'UTC'**: así se muestra la misma
+ * hora que envió la API, sin desplazarla por la zona del navegador.
+ */
 export function toDisplayDate(value: LocalDateTime | null | undefined): Date | null {
-  return value ? new Date(toMs(value)) : null;
+  if (!value) return null;
+  const ms = toMs(value);
+  return Number.isNaN(ms) ? null : new Date(ms);
 }

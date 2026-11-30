@@ -1,12 +1,8 @@
-import { LocalDateTime, addMinutes, isAfter, isBefore, timePart } from '../../../shared/domain/date-time';
+import { LocalDateTime, addMinutes, timePart } from '../../../shared/domain/date-time';
 
 export type SessionType = 'CLASS' | 'MEETING';
+/** Estados conocidos; la API puede agregar otros. */
 export type SessionStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'FINISHED';
-
-/** La sesión acepta marcaciones desde 15 minutos antes de su inicio. */
-export const EARLY_CHECK_IN_MINUTES = 15;
-/** Si el docente no marca la salida, la sesión se cierra 15 minutos después de su fin. */
-export const AUTO_CLOSE_MINUTES = 15;
 
 export interface SessionProps {
   id: string;
@@ -19,9 +15,13 @@ export interface SessionProps {
   scheduledStart: LocalDateTime;
   scheduledEnd: LocalDateTime;
   toleranceMinutes: number;
-  status: SessionStatus;
+  status: SessionStatus | string;
 }
 
+/**
+ * Clase o reunión tal como la devuelve la API. El inicio (primera marca del docente), el cierre y el
+ * cierre automático con ABSENT los hace el backend.
+ */
 export class Session {
   readonly id: string;
   readonly type: SessionType;
@@ -32,7 +32,7 @@ export class Session {
   readonly scheduledStart: LocalDateTime;
   readonly scheduledEnd: LocalDateTime;
   readonly toleranceMinutes: number;
-  readonly status: SessionStatus;
+  readonly status: SessionStatus | string;
 
   constructor(props: SessionProps) {
     this.id = props.id;
@@ -51,6 +51,10 @@ export class Session {
     return this.type === 'MEETING';
   }
 
+  isScheduled(): boolean {
+    return this.status === 'SCHEDULED';
+  }
+
   isFinished(): boolean {
     return this.status === 'FINISHED';
   }
@@ -60,71 +64,8 @@ export class Session {
     return `${timePart(this.scheduledStart)}–${timePart(this.scheduledEnd)}`;
   }
 
-  opensAt(): LocalDateTime {
-    return addMinutes(this.scheduledStart, -EARLY_CHECK_IN_MINUTES);
-  }
-
-  closesAt(): LocalDateTime {
-    return addMinutes(this.scheduledEnd, AUTO_CLOSE_MINUTES);
-  }
-
-  /** Hora límite para llegar puntual (inicio + tolerancia). */
+  /** Para mostrar "Puntual hasta las HH:mm" (inicio + tolerancia de la sesión). */
   punctualUntil(): LocalDateTime {
     return addMinutes(this.scheduledStart, this.toleranceMinutes);
-  }
-
-  /** En curso para marcar asistencia: desde 15 min antes del inicio hasta el fin (y no cerrada). */
-  isInProgress(now: LocalDateTime): boolean {
-    return !this.isFinished() && !isBefore(now, this.opensAt()) && !isAfter(now, this.scheduledEnd);
-  }
-
-  /** Ventana en la que el docente puede marcar (llegada hasta el fin; salida hasta el cierre automático). */
-  isWithinTeacherWindow(now: LocalDateTime): boolean {
-    return !isBefore(now, this.opensAt()) && !isAfter(now, this.closesAt());
-  }
-
-  /** Debe cerrarse automáticamente: pasó el fin + 15 min y no está cerrada. */
-  shouldAutoClose(now: LocalDateTime): boolean {
-    return !this.isFinished() && isAfter(now, this.closesAt());
-  }
-
-  /** Todavía no empieza su ventana de marcación. */
-  isUpcoming(now: LocalDateTime): boolean {
-    return isBefore(now, this.opensAt());
-  }
-
-  start(): Session {
-    return new Session({ ...this.toProps(), status: 'IN_PROGRESS' });
-  }
-
-  finish(): Session {
-    return new Session({ ...this.toProps(), status: 'FINISHED' });
-  }
-
-  toProps(): SessionProps {
-    return { ...this };
-  }
-}
-
-export interface SessionParticipantProps {
-  id: string;
-  sessionId: string;
-  cardHolderId: string;
-}
-
-/** Convocado a una reunión o capacitación. */
-export class SessionParticipant {
-  readonly id: string;
-  readonly sessionId: string;
-  readonly cardHolderId: string;
-
-  constructor(props: SessionParticipantProps) {
-    this.id = props.id;
-    this.sessionId = props.sessionId;
-    this.cardHolderId = props.cardHolderId;
-  }
-
-  toProps(): SessionParticipantProps {
-    return { ...this };
   }
 }

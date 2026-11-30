@@ -5,7 +5,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FieldError } from '../../../../shared/presentation/components/field-error/field-error';
-import { ReaderError } from '../../../application/readers.store';
+import { ReaderFieldError } from '../../reader-errors';
 import { ReaderConfiguration, ReaderMode } from '../../../domain/model/reader-configuration';
 
 export interface ReaderConfigurationDraft {
@@ -28,14 +28,17 @@ export function fromDraft(draft: ReaderConfigurationDraft): Partial<ReaderConfig
   };
 }
 
-const FIELD_ERRORS: Record<string, readonly ReaderError[]> = {
+const FIELD_ERRORS: Record<string, readonly ReaderFieldError[]> = {
   readerMode: ['MODE_REQUIRED'],
   communicationInterval: ['COMMUNICATION_INTERVAL_INVALID'],
   heartbeatInterval: ['HEARTBEAT_INTERVAL_INVALID', 'HEARTBEAT_LOWER_THAN_COMMUNICATION'],
   firmwareVersion: ['FIRMWARE_FORMAT'],
 };
 
-/** Campos de configuración de un lector (registro y pestaña Configuración). */
+/**
+ * Campos de configuración de un lector (registro y pestaña Configuración). Las reglas las valida el backend;
+ * aquí se pintan los errores que devuelve, cada uno bajo su campo.
+ */
 @Component({
   selector: 'tp-reader-configuration-fields',
   imports: [FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, TranslatePipe, FieldError],
@@ -84,7 +87,7 @@ const FIELD_ERRORS: Record<string, readonly ReaderError[]> = {
 export class ReaderConfigurationFields {
   readonly value = model.required<ReaderConfigurationDraft>();
   /** Mensajes ya traducidos por código de error. */
-  readonly errors = input<Partial<Record<ReaderError, string>>>({});
+  readonly errors = input<Partial<Record<ReaderFieldError, string>>>({});
   readonly disabled = input(false);
 
   protected patch(changes: Partial<ReaderConfigurationDraft>): void {

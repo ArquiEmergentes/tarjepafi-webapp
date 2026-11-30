@@ -9,24 +9,26 @@ import { MatRadioModule } from '@angular/material/radio';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FieldError } from '../../../../shared/presentation/components/field-error/field-error';
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
-import {
-  AttendanceStatus,
-  EDIT_REASON_MAX_LENGTH,
-  EditableAttendanceStatus,
-} from '../../../domain/model/attendance-record.entity';
+import { EDIT_REASON_MAX_LENGTH, EditableAttendanceStatus } from '../../../domain/model/attendance-record.entity';
 
 export interface EditAttendanceDialogData {
   studentName: string;
   studentCode: string;
-  current: AttendanceStatus | null;
+  current: string | null;
+  /** 'edit': elegir Presente, Tarde o Ausente; 'justify': solo el motivo (queda JUSTIFIED). */
+  mode: 'edit' | 'justify';
 }
 
 export interface EditAttendanceDialogResult {
-  status: EditableAttendanceStatus;
+  /** null al justificar. */
+  status: EditableAttendanceStatus | null;
   reason: string;
 }
 
-/** Editar asistencia (regla 6.E): Presente, Tarde o Ausente con motivo obligatorio (máx. 255). */
+/**
+ * Editar o justificar la asistencia de un estudiante con motivo (hasta 255 caracteres, según la API).
+ * El backend valida que la sesión haya empezado y que el estudiante esté matriculado.
+ */
 @Component({
   selector: 'tp-edit-attendance-dialog',
   imports: [
@@ -37,7 +39,7 @@ export interface EditAttendanceDialogResult {
     <div class="head">
       <span class="icon"><mat-icon>edit_note</mat-icon></span>
       <div>
-        <h2 mat-dialog-title>{{ 'teacher.edit.title' | translate }}</h2>
+        <h2 mat-dialog-title>{{ (justifying ? 'teacher.justify.title' : 'teacher.edit.title') | translate }}</h2>
         <p>{{ data.studentName }} · {{ data.studentCode }}</p>
       </div>
     </div>
@@ -50,12 +52,16 @@ export interface EditAttendanceDialogResult {
           <strong>{{ 'teacher.session.unmarked' | translate }}</strong>
         }
       </p>
-      <p class="label">{{ 'teacher.edit.newStatus' | translate }}</p>
-      <mat-radio-group class="statuses" [ngModel]="status()" (ngModelChange)="status.set($event)">
-        @for (s of options; track s) {
-          <mat-radio-button [value]="s">{{ 'status.attendance.' + s | translate }}</mat-radio-button>
-        }
-      </mat-radio-group>
+      @if (justifying) {
+        <p class="hint">{{ 'teacher.justify.hint' | translate }}</p>
+      } @else {
+        <p class="label">{{ 'teacher.edit.newStatus' | translate }}</p>
+        <mat-radio-group class="statuses" [ngModel]="status()" (ngModelChange)="status.set($event)">
+          @for (s of options; track s) {
+            <mat-radio-button [value]="s">{{ 'status.attendance.' + s | translate }}</mat-radio-button>
+          }
+        </mat-radio-group>
+      }
       <mat-form-field class="reason">
         <mat-label>{{ 'teacher.edit.reason' | translate }}</mat-label>
         <textarea matInput rows="3" [maxLength]="max" [ngModel]="reason()" (ngModelChange)="reason.set($event)" (blur)="touched.set(true)"
@@ -66,7 +72,7 @@ export interface EditAttendanceDialogResult {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-stroked-button mat-dialog-close type="button">{{ 'common.cancel' | translate }}</button>
-      <button mat-flat-button type="button" [disabled]="!valid()" (click)="confirm()">{{ 'teacher.edit.save' | translate }}</button>
+      <button mat-flat-button type="button" [disabled]="!valid()" (click)="confirm()">{{ (justifying ? 'teacher.justify.save' : 'teacher.edit.save') | translate }}</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -80,6 +86,7 @@ export interface EditAttendanceDialogResult {
     .label { margin: 0 0 4px; font-size: 12px; font-weight: 500; color: var(--tp-muted); }
     .statuses { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
     .reason { width: 100%; }
+    .hint { margin: 0 0 16px; font-size: 13px; color: var(--tp-muted); }
   `,
 })
 export class EditAttendanceDialog {
@@ -87,6 +94,7 @@ export class EditAttendanceDialog {
   private readonly ref = inject<MatDialogRef<EditAttendanceDialog, EditAttendanceDialogResult>>(MatDialogRef);
 
   protected readonly options: EditableAttendanceStatus[] = ['PRESENT', 'LATE', 'ABSENT'];
+  protected readonly justifying = this.data.mode === 'justify';
   protected readonly max = EDIT_REASON_MAX_LENGTH;
   protected readonly status = signal<EditableAttendanceStatus | null>(null);
   protected readonly reason = signal('');
@@ -95,14 +103,13 @@ export class EditAttendanceDialog {
     const value = this.reason().trim();
     return value.length > 0 && value.length <= this.max;
   });
-  protected readonly valid = computed(() => this.status() !== null && this.reasonValid());
+  protected readonly valid = computed(() => (this.justifying || this.status() !== null) && this.reasonValid());
 
   protected confirm(): void {
-    const status = this.status();
-    if (!status || !this.reasonValid()) {
+    if (!this.valid()) {
       this.touched.set(true);
       return;
     }
-    this.ref.close({ status, reason: this.reason().trim() });
+    this.ref.close({ status: this.justifying ? null : this.status(), reason: this.reason().trim() });
   }
 }

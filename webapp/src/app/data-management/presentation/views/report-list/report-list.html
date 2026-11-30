@@ -18,15 +18,15 @@
       <div class="f-date">
         <mat-form-field>
           <mat-label>{{ 'reports.fields.start' | translate }}</mat-label>
-          <input matInput type="date" name="start" [ngModel]="start()" (ngModelChange)="start.set($event); periodError.set(false)" />
+          <input matInput type="date" name="start" [ngModel]="start()" (ngModelChange)="start.set($event); periodError.set(null)" />
         </mat-form-field>
       </div>
       <div class="f-date">
         <mat-form-field>
           <mat-label>{{ 'reports.fields.end' | translate }}</mat-label>
-          <input matInput type="date" name="end" [ngModel]="end()" (ngModelChange)="end.set($event); periodError.set(false)" />
+          <input matInput type="date" name="end" [ngModel]="end()" (ngModelChange)="end.set($event); periodError.set(null)" />
         </mat-form-field>
-        <tp-field-error [message]="periodError() ? ('reports.errors.INVALID_PERIOD' | translate) : null" />
+        <tp-field-error [message]="periodError() ? (periodError()! | translate) : null" />
       </div>
       <button mat-flat-button type="submit" [disabled]="busy()">
         @if (busy()) {

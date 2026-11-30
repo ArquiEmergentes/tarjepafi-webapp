@@ -1,15 +1,18 @@
-import { LocalDateTime, isAfter, minutesBetween } from '../../../shared/domain/date-time';
+import { LocalDateTime } from '../../../shared/domain/date-time';
 
-export type AttendanceStatus = 'PENDING' | 'PRESENT' | 'LATE' | 'ABSENT';
+export type AttendanceStatus = 'PENDING' | 'PRESENT' | 'LATE' | 'ABSENT' | 'JUSTIFIED';
 export type AttendanceRole = 'STUDENT' | 'TEACHER';
 export type AttendanceSource = 'NFC' | 'TEACHER_EDIT' | 'SYSTEM';
-/** Estados que el docente puede asignar al editar. */
+/** Estados que el docente elige al editar (para justificar hay un botón propio). */
 export type EditableAttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT';
 
+/** Largo máximo del motivo según la API (`reason`, hasta 255). */
 export const EDIT_REASON_MAX_LENGTH = 255;
 
 export interface AttendanceRecordProps {
   id: string;
+  /** Posición en la lista por cursor; un registro que cambia conserva su cursor. */
+  cursor: string;
   tapEventId: string | null;
   sessionId: string;
   cardHolderId: string;
@@ -17,16 +20,21 @@ export interface AttendanceRecordProps {
   checkInAt: LocalDateTime | null;
   checkOutAt: LocalDateTime | null;
   durationMinutes: number | null;
-  status: AttendanceStatus;
+  status: AttendanceStatus | string;
   confirmedAt: LocalDateTime | null;
-  source: AttendanceSource;
+  source: AttendanceSource | string;
   modifiedBy: string | null;
   modifiedAt: LocalDateTime | null;
   editReason: string | null;
 }
 
+/**
+ * Marca de asistencia tal como la devuelve la API. PRESENT/LATE, la confirmación de los PENDING, la duración
+ * y los ABSENT del cierre los calcula el backend.
+ */
 export class AttendanceRecord {
   readonly id: string;
+  readonly cursor: string;
   readonly tapEventId: string | null;
   readonly sessionId: string;
   readonly cardHolderId: string;
@@ -34,15 +42,16 @@ export class AttendanceRecord {
   readonly checkInAt: LocalDateTime | null;
   readonly checkOutAt: LocalDateTime | null;
   readonly durationMinutes: number | null;
-  readonly status: AttendanceStatus;
+  readonly status: AttendanceStatus | string;
   readonly confirmedAt: LocalDateTime | null;
-  readonly source: AttendanceSource;
+  readonly source: AttendanceSource | string;
   readonly modifiedBy: string | null;
   readonly modifiedAt: LocalDateTime | null;
   readonly editReason: string | null;
 
   constructor(props: AttendanceRecordProps) {
     this.id = props.id;
+    this.cursor = props.cursor;
     this.tapEventId = props.tapEventId;
     this.sessionId = props.sessionId;
     this.cardHolderId = props.cardHolderId;
@@ -58,11 +67,6 @@ export class AttendanceRecord {
     this.editReason = props.editReason;
   }
 
-  /** PRESENT si la marcación es ≤ inicio + tolerancia; si no, LATE. */
-  static resolveStatus(checkInAt: LocalDateTime, punctualUntil: LocalDateTime): 'PRESENT' | 'LATE' {
-    return isAfter(checkInAt, punctualUntil) ? 'LATE' : 'PRESENT';
-  }
-
   isPending(): boolean {
     return this.status === 'PENDING';
   }
@@ -72,43 +76,7 @@ export class AttendanceRecord {
     return this.status === 'PRESENT' || this.status === 'LATE';
   }
 
-  hasCheckedOut(): boolean {
-    return this.checkOutAt !== null;
-  }
-
   wasEditedByTeacher(): boolean {
     return this.source === 'TEACHER_EDIT';
-  }
-
-  /** Confirma un PENDING según su propia hora de marcación. */
-  confirm(at: LocalDateTime, punctualUntil: LocalDateTime): AttendanceRecord {
-    if (!this.isPending() || !this.checkInAt) return this;
-    return this.copy({ status: AttendanceRecord.resolveStatus(this.checkInAt, punctualUntil), confirmedAt: at });
-  }
-
-  /** Salida del docente: calcula la duración. */
-  checkOut(at: LocalDateTime): AttendanceRecord {
-    const durationMinutes = this.checkInAt ? minutesBetween(this.checkInAt, at) : null;
-    return this.copy({ checkOutAt: at, durationMinutes });
-  }
-
-  /** Edición del docente (regla 6.E). */
-  edit(status: EditableAttendanceStatus, reason: string, by: string, at: LocalDateTime): AttendanceRecord {
-    return this.copy({
-      status,
-      source: 'TEACHER_EDIT',
-      modifiedBy: by,
-      modifiedAt: at,
-      editReason: reason.trim().slice(0, EDIT_REASON_MAX_LENGTH),
-      confirmedAt: this.confirmedAt ?? at,
-    });
-  }
-
-  toProps(): AttendanceRecordProps {
-    return { ...this };
-  }
-
-  private copy(changes: Partial<AttendanceRecordProps>): AttendanceRecord {
-    return new AttendanceRecord({ ...this.toProps(), ...changes });
   }
 }

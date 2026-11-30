@@ -1,6 +1,7 @@
-import { LocalDateTime, toMs } from '../../../shared/domain/date-time';
+import { LocalDateTime } from '../../../shared/domain/date-time';
 import { ReaderConfiguration } from './reader-configuration';
 
+/** Estados conocidos; la API puede agregar otros (se muestran en tono neutro). */
 export type ReaderStatus = 'REGISTERED' | 'ACTIVE' | 'INACTIVE' | 'OFFLINE' | 'DEGRADED' | 'MAINTENANCE';
 export type DeviceType = 'CLASSROOM_READER' | 'TURNSTILE' | 'DOOR_READER' | 'DESK_READER';
 export type ReaderAction = 'ACTIVATE' | 'DEACTIVATE' | 'START_MAINTENANCE' | 'END_MAINTENANCE';
@@ -8,41 +9,41 @@ export type ReaderAction = 'ACTIVATE' | 'DEACTIVATE' | 'START_MAINTENANCE' | 'EN
 export const READER_STATUSES: readonly ReaderStatus[] = ['ACTIVE', 'DEGRADED', 'OFFLINE', 'REGISTERED', 'INACTIVE', 'MAINTENANCE'];
 export const DEVICE_TYPES: readonly DeviceType[] = ['CLASSROOM_READER', 'TURNSTILE', 'DOOR_READER', 'DESK_READER'];
 
-/** Transiciones manuales (regla 6.C). */
-const TRANSITIONS: Record<ReaderAction, { from: readonly ReaderStatus[]; to: ReaderStatus }> = {
-  ACTIVATE: { from: ['REGISTERED', 'INACTIVE'], to: 'ACTIVE' },
-  DEACTIVATE: { from: ['ACTIVE', 'DEGRADED', 'OFFLINE'], to: 'INACTIVE' },
-  START_MAINTENANCE: { from: ['REGISTERED', 'ACTIVE', 'INACTIVE', 'OFFLINE', 'DEGRADED'], to: 'MAINTENANCE' },
-  END_MAINTENANCE: { from: ['MAINTENANCE'], to: 'ACTIVE' },
+/** Ruta de la acción en la API: `POST /iot/readers/{id}/{ruta}`. */
+export const READER_ACTION_PATHS: Record<ReaderAction, string> = {
+  ACTIVATE: 'activate',
+  DEACTIVATE: 'deactivate',
+  START_MAINTENANCE: 'start-maintenance',
+  END_MAINTENANCE: 'end-maintenance',
 };
-const READER_ACTIONS: readonly ReaderAction[] = ['ACTIVATE', 'DEACTIVATE', 'START_MAINTENANCE', 'END_MAINTENANCE'];
-
-/** Un lector se considera sin conexión si no se comunica en 3 heartbeats. */
-export const MISSED_HEARTBEATS_FOR_OFFLINE = 3;
-
-/** Formato del identificador: RDR-X-000. */
-export const READER_ID_PATTERN = /^RDR-[A-Z]-\d{3}$/;
 
 export interface ReaderProps {
   id: string;
   name: string;
   deviceType: DeviceType;
   spaceId: string;
-  status: ReaderStatus;
+  status: ReaderStatus | string;
   configuration: ReaderConfiguration;
   registeredAt: LocalDateTime;
   lastSeenAt: LocalDateTime | null;
+  /** Lo que el estado actual permite, según el backend. */
+  availableActions: readonly ReaderAction[];
 }
 
+/**
+ * Lector NFC tal como lo devuelve la API. Los estados, la conectividad (OFFLINE tras 3 heartbeats) y las
+ * transiciones las maneja el backend; aquí solo se leen.
+ */
 export class Reader {
   readonly id: string;
   readonly name: string;
   readonly deviceType: DeviceType;
   readonly spaceId: string;
-  readonly status: ReaderStatus;
+  readonly status: ReaderStatus | string;
   readonly configuration: ReaderConfiguration;
   readonly registeredAt: LocalDateTime;
   readonly lastSeenAt: LocalDateTime | null;
+  private readonly actions: readonly ReaderAction[];
 
   constructor(props: ReaderProps) {
     this.id = props.id;
@@ -53,80 +54,19 @@ export class Reader {
     this.configuration = { ...props.configuration };
     this.registeredAt = props.registeredAt;
     this.lastSeenAt = props.lastSeenAt;
+    this.actions = props.availableActions;
   }
 
-  static isValidId(id: string): boolean {
-    return READER_ID_PATTERN.test(id);
-  }
-
-  /** Solo los lectores ACTIVE o DEGRADED procesan lecturas. */
-  canProcessTaps(): boolean {
+  /** Para mostrar el LED y los avisos: según la API, solo ACTIVE y DEGRADED procesan lecturas. */
+  isInService(): boolean {
     return this.status === 'ACTIVE' || this.status === 'DEGRADED';
   }
 
-  /** Lectores que deberían estar enviando heartbeats. */
-  isMonitored(): boolean {
-    return this.canProcessTaps() || this.status === 'OFFLINE';
+  availableActions(): readonly ReaderAction[] {
+    return this.actions;
   }
 
   can(action: ReaderAction): boolean {
-    return TRANSITIONS[action].from.includes(this.status);
-  }
-
-  canBeActivated(): boolean {
-    return this.can('ACTIVATE');
-  }
-
-  canBeDeactivated(): boolean {
-    return this.can('DEACTIVATE');
-  }
-
-  availableActions(): ReaderAction[] {
-    return READER_ACTIONS.filter((a) => this.can(a));
-  }
-
-  /** Límite de silencio permitido: 3 × heartbeat (en milisegundos). */
-  silenceToleranceMs(): number {
-    return this.configuration.heartbeatInterval * MISSED_HEARTBEATS_FOR_OFFLINE * 1000;
-  }
-
-  /** true si un lector en servicio lleva más de 3 heartbeats sin comunicarse (según la hora simulada). */
-  hasLostConnection(now: LocalDateTime): boolean {
-    if (!this.canProcessTaps()) return false;
-    if (!this.lastSeenAt) return true;
-    return toMs(now) - toMs(this.lastSeenAt) > this.silenceToleranceMs();
-  }
-
-  /** Aplica una transición manual. Al volver al servicio se registra comunicación en ese instante. */
-  apply(action: ReaderAction, at: LocalDateTime): Reader {
-    if (!this.can(action)) throw new Error(`Transición ${action} no permitida desde ${this.status}`);
-    const to = TRANSITIONS[action].to;
-    return this.copy({ status: to, lastSeenAt: to === 'ACTIVE' ? at : this.lastSeenAt });
-  }
-
-  markOffline(): Reader {
-    return this.copy({ status: 'OFFLINE' });
-  }
-
-  /** Heartbeat recibido: actualiza la última conexión y, si estaba OFFLINE, vuelve a ACTIVE. */
-  heartbeat(at: LocalDateTime): Reader {
-    return this.copy({ lastSeenAt: at, status: this.status === 'OFFLINE' ? 'ACTIVE' : this.status });
-  }
-
-  /** Tap procesado: el lector se comunicó en ese instante. */
-  seenAt(at: LocalDateTime): Reader {
-    return this.copy({ lastSeenAt: at });
-  }
-
-  withConfiguration(configuration: ReaderConfiguration): Reader {
-    return this.copy({ configuration: { ...configuration } });
-  }
-
-  toProps(): ReaderProps {
-    return { ...this, configuration: { ...this.configuration } };
-  }
-
-  private copy(changes: Partial<ReaderProps>): Reader {
-    return new Reader({ ...this.toProps(), ...changes });
+    return this.actions.includes(action);
   }
 }

@@ -23,7 +23,7 @@
     "next": "Next page",
     "reasonRequired": "Enter a reason to continue.",
     "loadErrorTitle": "We couldn't load this section",
-    "loadError": "We couldn't load the information. Check that the API is running and try again.",
+    "loadError": "We couldn't load the information. If the server is starting it can take up to a minute; try again.",
     "saveError": "We couldn't save your changes. Please try again."
   },
   "nav": {
@@ -39,7 +39,6 @@
     "mySessions": "My sessions",
     "myAttendance": "My teaching attendance",
     "myMeetings": "My meetings",
-    "comingSoon": "My portal",
     "collapse": "Collapse menu",
     "sections": {
       "overview": "Overview",
@@ -48,13 +47,16 @@
       "data": "Data",
       "teaching": "Teaching",
       "account": "Account",
-      "portal": "Portal"
-    }
+      "spaces": "Spaces and staff"
+    },
+    "spaces": "Spaces",
+    "reservations": "Reservations",
+    "workShifts": "Staff shifts"
   },
   "header": {
     "campus": "San Miguel Campus",
-    "simulatedTime": "Simulated time",
-    "clockHint": "Change it from the NFC simulator",
+    "simulatedTime": "Campus time",
+    "clockHint": "Move the campus time",
     "language": "Language",
     "notifications": "Notifications",
     "noNotifications": "You have no new notifications."
@@ -81,8 +83,9 @@
       "INVALID_EMAIL": "Enter a valid institutional email.",
       "INVALID_CREDENTIALS": "Incorrect email or password.",
       "ACCOUNT_DISABLED": "Your account is not enabled. Contact the administrator.",
-      "NETWORK": "We couldn't reach the server. Check that the API is running and try again."
-    }
+      "NETWORK": "We couldn't reach the server. Check your connection and try again."
+    },
+    "sessionExpired": "Your session expired. Sign in again."
   },
   "profile": {
     "title": "My profile",
@@ -92,19 +95,7 @@
     "status": "Account status",
     "email": "Email",
     "createdAt": "Account created",
-    "campus": "Campus",
-    "credential": "My credential",
-    "cardUid": "Card UID",
-    "cardStatus": "Card status",
-    "issuedAt": "Issued",
-    "lastUsed": "Last used",
-    "inactiveCard": "Your card isn't active. Visit university services to sort it out.",
-    "noCardTitle": "You don't have a card assigned",
-    "noCardMessage": "Visit university services to get your credential."
-  },
-  "comingSoon": {
-    "title": "Your portal will be available soon",
-    "message": "Hi, {{name}}. We're preparing your TarjePAFI portal. In the meantime, your credential keeps working on campus readers."
+    "campus": "Campus"
   },
   "accessDenied": {
     "title": "Access denied",
@@ -136,8 +127,14 @@
     "filters": {
       "role": "User type",
       "status": "Status",
-      "searchPlaceholder": "Name, code, email or UID",
-      "roles": { "ALL": "All", "STUDENT": "Students", "TEACHER": "Teachers", "STAFF": "Staff", "UNLINKED": "No holder" }
+      "searchPlaceholder": "Name, code or UID",
+      "roles": {
+        "ALL": "All",
+        "STUDENT": "Students",
+        "TEACHER": "Teachers",
+        "STAFF": "Staff",
+        "UNLINKED": "No holder"
+      }
     },
     "columns": {
       "holder": "User",
@@ -191,15 +188,6 @@
       "LOST": "Lost",
       "MANUAL": "Manual management"
     },
-    "errors": {
-      "NOT_ALLOWED": "This action isn't available for the card's current status.",
-      "NOTE_REQUIRED": "Enter a reason to continue.",
-      "HOLDER_NOT_FOUND": "Holder not found",
-      "HOLDER_HAS_ACTIVE_CARD": "The holder already has an active card ({{uid}}). Deactivate it before continuing.",
-      "ENROLLMENT_NOT_COMPLETED": "It can't be reactivated: the student's enrollment is pending.",
-      "ALREADY_LINKED": "The card is already linked to this holder.",
-      "SAVE_FAILED": "We couldn't save your changes. Check that the API is running and try again."
-    },
     "link": {
       "title": "Link holder",
       "updateTitle": "Update holder",
@@ -243,13 +231,14 @@
       "rule": "This card's exceptions are applied first; if a space has no exception, the space's allowed roles are used.",
       "space": "Space",
       "effect": "Exception",
-      "effects": { "ALLOW": "Allow", "DENY": "Deny" },
+      "effects": {
+        "ALLOW": "Allow",
+        "DENY": "Deny"
+      },
       "add": "Save exception",
       "unlinkedNote": "The card has no holder: without an exception, no space grants access by role.",
       "allowedRoles": "Allowed roles",
       "exception": "Card exception",
-      "effective": "Effective access",
-      "basis": { "EXCEPTION": "by exception", "ROLE": "by role" },
       "remove": "Remove exception",
       "removeTitle": "Remove exception",
       "removeMessage": "Access to {{space}} will depend on the space's allowed roles again.",
@@ -269,7 +258,7 @@
     "run": "Run verification",
     "term": "Term",
     "deadline": "Enrollment deadline",
-    "now": "Current date (simulated)",
+    "now": "Campus time",
     "deadlineState": "Deadline",
     "deadlinePassed": "Deadline passed",
     "deadlineOpen": "Within the deadline",
@@ -295,7 +284,7 @@
     "title": "IoT readers",
     "subtitle": "NFC readers registered at the San Miguel Campus.",
     "tableTitle": "Readers",
-    "tableSubtitle": "Last connection is calculated with the simulated time.",
+    "tableSubtitle": "Status and last connection reported by the server (refreshes every 5 s).",
     "emptyTitle": "No readers match",
     "emptyMessage": "Try another ID or change the filters.",
     "neverSeen": "No communication yet",
@@ -332,7 +321,10 @@
       "DOOR_READER": "Door reader",
       "DESK_READER": "Desk reader"
     },
-    "modes": { "ATTENDANCE": "Attendance", "ACCESS_CONTROL": "Access control" },
+    "modes": {
+      "ATTENDANCE": "Attendance",
+      "ACCESS_CONTROL": "Access control"
+    },
     "fields": {
       "id": "Reader ID",
       "name": "Name",
@@ -390,21 +382,14 @@
       "ID_TAKEN": "A reader with that ID already exists",
       "NAME_REQUIRED": "Enter the reader name.",
       "TYPE_REQUIRED": "Select the device type.",
-      "SPACE_REQUIRED": "Select the reader location.",
-      "NOT_ALLOWED": "This action isn't available for the reader's current status.",
-      "SAVE_FAILED": "We couldn't save your changes. Check that the API is running and try again."
-    },
-    "healthCheck": {
-      "run": "Run health check",
-      "ok": "{{id}} responded correctly · signal {{signal}} dBm.",
-      "reconnected": "{{id}} is connected again · signal {{signal}} dBm. The disconnection incident was closed."
+      "SPACE_REQUIRED": "Select the reader location."
     },
     "config": {
       "readerMode": "Operating mode",
       "firmwareVersion": "Firmware version",
       "communicationInterval": "Communication interval",
       "heartbeatInterval": "Heartbeat interval",
-      "rules": "Intervals must be greater than 0, the heartbeat greater than or equal to the communication interval and the firmware in x.y.z format. If the configuration is invalid, the previous one is kept.",
+      "rules": "Intervals must be greater than 0, the heartbeat greater than or equal to the communication interval and the firmware like x.y.z. The server validates the configuration; if it is not valid, it keeps the previous one.",
       "offlineAfter": "The reader will be marked Offline if it sends no heartbeat for {{n}} intervals ({{seconds}} s).",
       "reset": "Discard changes",
       "save": "Save configuration",
@@ -427,9 +412,13 @@
       "openIncidents": "Open incidents",
       "notFoundTitle": "We couldn't find this reader",
       "notFoundMessage": "The link may be wrong or the reader may no longer exist.",
-      "backToList": "Back to readers"
+      "backToList": "Back to readers",
+      "recentTaps": "Recent taps"
     },
-    "signal": { "weak": "Weak signal", "good": "Stable signal" },
+    "signal": {
+      "weak": "Weak signal",
+      "good": "Stable signal"
+    },
     "telemetry": {
       "title": "Recent telemetry",
       "subtitle": "Signal strength (dBm) · last {{count}} samples",
@@ -461,14 +450,16 @@
       "offlineTitle": "{{id}} offline",
       "incidentsTitle": "{{count}} open reader incidents",
       "incidentsDetail": "Check degraded readers or readers under maintenance."
+    },
+    "recentTaps": {
+      "emptyTitle": "No recent taps",
+      "emptyMessage": "The last 20 taps of this reader will show up here."
     }
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Operational summary of the San Miguel Campus for the current day (simulated time).",
-    "live": "Live data · {{time}}",
-    "refresh": "Refresh",
-    "pendingShort": "{{count}} pend.",
+    "subtitle": "Operational summary of the San Miguel Campus for the current day (campus time).",
+    "live": "Live · campus time {{time}}",
     "hourTooltip": "{{hour}}:00 · {{count}} taps",
     "kpis": {
       "attendance": "Today's attendance",
@@ -476,15 +467,12 @@
       "access": "Access granted today",
       "accessCaption": "{{denied}} access denied",
       "readers": "Readers online",
-      "readersCaption": "{{count}} offline",
+      "readersCaption": "{{count}} offline · {{incidents}} with incidents",
       "credentials": "Active credentials",
-      "credentialsCaption": "{{count}} blocked, lost or deactivated"
-    },
-    "sessions": {
-      "title": "Attendance by session",
-      "subtitle": "Students present or late over enrolled in today's classes",
-      "emptyTitle": "No classes today",
-      "emptyMessage": "When sessions are scheduled for the day they'll appear here."
+      "credentialsCaption": "{{count}} blocked, lost or deactivated",
+      "occupancy": "Campus occupancy",
+      "occupancyCaption": "People inside according to {{space}}",
+      "occupancyFull": "{{space}} is at full capacity"
     },
     "readers": {
       "title": "IoT reader status",
@@ -494,9 +482,9 @@
     },
     "taps": {
       "title": "Taps per hour",
-      "subtitle": "{{count}} NFC taps today up to the simulated time",
+      "subtitle": "{{count}} NFC taps today up to the campus time",
       "emptyTitle": "No taps today yet",
-      "emptyMessage": "Tap a card in the simulator to see activity."
+      "emptyMessage": "Tap a card on a reader or in the simulator to see the activity."
     },
     "credentials": {
       "title": "Credentials by status",
@@ -511,6 +499,12 @@
       "event": "Event",
       "location": "Location",
       "outcome": "Outcome"
+    },
+    "attendance": {
+      "title": "Today attendance by status",
+      "subtitle": "{{total}} student marks, by the last record of each one.",
+      "emptyTitle": "No marks today yet",
+      "emptyMessage": "Marks will show up when students tap their card in class."
     }
   },
   "reports": {
@@ -534,11 +528,19 @@
     "backToList": "Back to reports",
     "generate": {
       "title": "Generate report",
-      "hint": "Choose the type and adjust the period if needed. The summary is calculated from the data records (dataRecords).",
+      "hint": "Choose the type. You can leave the dates empty: the server uses the week, month or term that contains today by the campus time.",
       "submit": "Generate"
     },
-    "fields": { "type": "Report type", "start": "From", "end": "To" },
-    "types": { "WEEKLY": "Weekly", "MONTHLY": "Monthly", "SEMESTER": "Semester" },
+    "fields": {
+      "type": "Report type",
+      "start": "From",
+      "end": "To"
+    },
+    "types": {
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "SEMESTER": "Semester"
+    },
     "columns": {
       "period": "Period",
       "status": "Status",
@@ -560,10 +562,18 @@
       "readings": "Taps"
     },
     "states": {
-      "GENERATING": { "title": "Generating the report", "message": "We're calculating the summary. Refresh in a few seconds." },
-      "ERROR": { "title": "The report couldn't be generated", "message": "An error occurred while reading the records. Generate the report again." }
+      "GENERATING": {
+        "title": "Generating the report",
+        "message": "We're calculating the summary. Refresh in a few seconds."
+      },
+      "ERROR": {
+        "title": "The report couldn't be generated",
+        "message": "An error occurred while reading the records. Generate the report again."
+      }
     },
-    "errors": { "INVALID_PERIOD": "The period isn't valid." }
+    "errors": {
+      "BOTH_DATES": "Fill in both dates or leave both empty."
+    }
   },
   "tap": {
     "readerOutOfService": "Reader out of service",
@@ -590,6 +600,78 @@
     "duplicateEvent": "Event already processed · not recorded again"
   },
   "spaces": {
+    "title": "Spaces",
+    "subtitle": "Classrooms, labs, restricted areas and campus entrances: their access policy and status.",
+    "searchPlaceholder": "Code, name or building",
+    "tableTitle": "Campus spaces",
+    "tableSubtitle": "{{count}} spaces",
+    "emptyTitle": "No spaces match those filters",
+    "emptyMessage": "Change the filters or register a new space.",
+    "noRoles": "No roles",
+    "kpis": {
+      "total": "Spaces",
+      "maintenance": "Under maintenance",
+      "occupied": "Occupied (reservation in use)",
+      "reservable": "Reservation required"
+    },
+    "columns": {
+      "space": "Space",
+      "location": "Location",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "building": "Building",
+      "floor": "Floor",
+      "capacity": "Capacity",
+      "accessPolicy": "Access policy",
+      "allowedRoles": "Allowed roles"
+    },
+    "policies": {
+      "OPEN": "Open",
+      "RESTRICTED": "Restricted",
+      "RESERVATION_REQUIRED": "Reservation"
+    },
+    "policyHints": {
+      "OPEN": "The allowed roles get in.",
+      "RESTRICTED": "The allowed roles get in; each card exception wins.",
+      "RESERVATION_REQUIRED": "Only someone with a reservation in progress who taps their card gets in."
+    },
+    "create": {
+      "open": "Register space",
+      "title": "Register space",
+      "subtitle": "The space starts as Available.",
+      "submit": "Register",
+      "done": "Space {{code}} registered."
+    },
+    "policy": {
+      "open": "Access policy",
+      "title": "Access policy",
+      "choose": "Choose how people get into the space.",
+      "done": "Policy of {{code}} updated. Next taps use it."
+    },
+    "maintenance": {
+      "MAINTENANCE": {
+        "short": "Start maintenance",
+        "title": "Start maintenance",
+        "message": "Taps at {{code}} · {{name}} will be denied until it is available again.",
+        "confirm": "Start maintenance",
+        "done": "{{code}} is under maintenance."
+      },
+      "AVAILABLE": {
+        "short": "Make available",
+        "title": "Make space available",
+        "message": "{{code}} · {{name}} will admit access again according to its policy.",
+        "confirm": "Make available",
+        "done": "{{code}} is available again."
+      }
+    },
+    "errors": {
+      "required": "Fill in this field."
+    },
     "types": {
       "CLASSROOM": "Classroom",
       "CAMPUS_ENTRANCE": "Campus entrance",
@@ -598,69 +680,69 @@
       "LABORATORY": "Laboratory",
       "LIBRARY": "Library",
       "MEETING_ROOM": "Meeting room",
-      "STUDY_CUBICLE": "Study cubicle"
+      "STUDY_CUBICLE": "Study cubicle",
+      "EVENT_VENUE": "Event venue"
     }
   },
   "simulator": {
     "title": "NFC reader simulator",
-    "subtitle": "Choose a reader and a card, adjust the simulated time and press \"Tap card\".",
+    "subtitle": "Tap a card on any reader: the server applies the rules and answers like the real reader. Wokwi taps show up here live.",
     "clock": {
-      "title": "Simulated time",
-      "hint": "Every time-based rule uses this time. When you move it forward, healthy readers send their heartbeat and overdue sessions are closed.",
+      "title": "Campus time",
+      "hint": "The server owns the time and every schedule rule uses it. Only the administrator can move it.",
       "label": "Date and time",
       "apply": "Apply",
       "reset": "Reset",
-      "moved": "Simulated time: {{time}}"
+      "moved": "Campus time: {{time}}"
     },
     "tap": {
       "title": "Card tap",
       "reader": "Reader",
       "card": "Card",
       "cardPlaceholder": "Search by name, code or UID",
-      "cardHint": "You can also type an unregistered UID, for example 04:FF:12:AB:90.",
+      "cardHint": "You can also type a UID that is not registered, for example AA:BB:CC:DD.",
       "unknownCard": "Unregistered UID: the reader will reply \"Card not registered\".",
       "submit": "Tap card"
     },
-    "presets": {
-      "title": "Quick scenarios",
-      "studentClass": "Student in A-301",
-      "teacherClass": "Teacher in A-301",
-      "studentRestricted": "Student in Server Room",
-      "staffExit": "Staff at exit",
-      "unknownCard": "Unregistered card"
-    },
-    "screen": { "idle": "Hold your card near the reader" },
-    "duplicateNote": "Event {{id}} was already processed",
-    "replayed": "Event {{id}} was resent.",
-    "connectivity": {
-      "title": "Reader connectivity",
-      "hint": "Turn on a failure so the reader stops sending heartbeats. If you move the time more than 3 intervals forward, it will go Offline.",
-      "failure": "Failure",
-      "toggle": "Simulate connection failure",
-      "failureOn": "{{id}} stopped sending heartbeats.",
-      "failureOff": "{{id}} sends heartbeats again. Run a health check if it's offline."
+    "screen": {
+      "idle": "Hold your card near the reader",
+      "pending": "Processing…"
     },
     "history": {
-      "title": "Tap history",
-      "subtitle": "Latest recorded taps (cardTapEvents).",
+      "title": "Live taps",
+      "subtitle": "Every tap on campus, from the simulator and from the real readers (Wokwi). Refreshes every 2 s.",
       "time": "Time",
       "card": "Holder / UID",
       "outcome": "Outcome",
       "message": "Reader message",
-      "replay": "Resend event (idempotency test)",
       "unknownHolder": "No holder",
       "emptyTitle": "No taps yet",
-      "emptyMessage": "Tap a card to see the result here."
+      "emptyMessage": "Tap a card to see the result here.",
+      "buffered": "Stored offline",
+      "bufferedHint": "The reader stored it while offline and sent it later; the time is the original one.",
+      "source": "Source",
+      "uid": "UID"
     },
-    "errors": {
-      "uid": "Enter a valid UID, for example 04:A2:7F:91:3C.",
-      "tapFailed": "We couldn't process the tap. Check that the API is running and try again."
+    "demoCards": {
+      "title": "Demo cards",
+      "student": "Student",
+      "teacher": "Teacher",
+      "staff": "Staff",
+      "blocked": "Blocked",
+      "unregistered": "Not registered"
+    },
+    "demoReaders": {
+      "title": "Demo readers",
+      "hint": "Live status (every 5 s). Click a reader to select it. If it is Offline, wait for its next heartbeat before tapping a card."
+    },
+    "sources": {
+      "READER": "Reader (Wokwi)",
+      "SIMULATOR": "Simulator"
     }
   },
   "accessRecords": {
     "title": "Access records",
     "subtitle": "Access attempts to the campus and spaces, with the decision and its reason.",
-    "refresh": "Refresh",
     "tableTitle": "Access taps",
     "tableSubtitle": "From newest to oldest.",
     "unknownHolder": "Unregistered card",
@@ -688,14 +770,22 @@
       "decision": "Decision",
       "reason": "Reason"
     },
-    "types": { "CAMPUS_ENTRY": "Campus entry", "CAMPUS_EXIT": "Campus exit", "SPACE_ACCESS": "Space access" },
+    "types": {
+      "CAMPUS_ENTRY": "Campus entry",
+      "CAMPUS_EXIT": "Campus exit",
+      "SPACE_ACCESS": "Space access"
+    },
     "reasons": {
       "NONE": "—",
       "CARD_NOT_REGISTERED": "Card not registered",
       "CARD_INACTIVE": "Inactive card",
       "UNAUTHORIZED_ROLE": "No permission for the space",
-      "SPACE_IN_MAINTENANCE": "Space under maintenance"
-    }
+      "SPACE_IN_MAINTENANCE": "Space under maintenance",
+      "NO_RESERVATION": "No reservation",
+      "RESERVATION_NOT_STARTED": "Reservation not started yet",
+      "RESERVATION_EXPIRED": "Reservation expired (10 min passed)"
+    },
+    "live": "Live updates (every 2 s)"
   },
   "teacher": {
     "sessions": {
@@ -724,7 +814,6 @@
       "startsIn": "Starts in {{n}} min",
       "open": "Check-in open",
       "inProgress": "In progress",
-      "closing": "Closing soon",
       "finished": "Finished"
     },
     "session": {
@@ -756,9 +845,15 @@
       "edit": "Edit",
       "notFoundTitle": "We couldn't find this session",
       "notFoundMessage": "It may not exist or it may not be one of your classes.",
-      "backToList": "Back to my sessions"
+      "backToList": "Back to my sessions",
+      "justify": "Justify",
+      "live": "Updates live with the readers marks."
     },
-    "sources": { "NFC": "NFC reader", "TEACHER_EDIT": "Teacher edit", "SYSTEM": "Automatic closing" },
+    "sources": {
+      "NFC": "NFC reader",
+      "TEACHER_EDIT": "Teacher edit",
+      "SYSTEM": "Automatic closing"
+    },
     "edit": {
       "title": "Edit attendance",
       "current": "Current status",
@@ -769,11 +864,7 @@
       "done": "{{name}}'s attendance updated."
     },
     "errors": {
-      "NOT_YOUR_SESSION": "You can only edit attendance for your own sessions.",
-      "SESSION_NOT_STARTED": "The session hasn't started yet. You'll be able to edit it once it's in progress or finished.",
-      "REASON_REQUIRED": "Enter a reason of up to 255 characters.",
-      "NOTHING_TO_CONFIRM": "There are no pending attendances to confirm.",
-      "SAVE_FAILED": "We couldn't save your changes. Check that the API is running and try again."
+      "REASON_REQUIRED": "Enter a reason of up to 255 characters."
     },
     "myAttendance": {
       "title": "My teaching attendance",
@@ -799,10 +890,21 @@
       "upcoming": "Upcoming",
       "emptyTitle": "You have no recorded meetings",
       "emptyMessage": "When you're invited to a meeting or training it will appear here."
+    },
+    "justify": {
+      "title": "Justify attendance",
+      "hint": "The mark will be Justified. Enter the reason, for example the certificate presented.",
+      "save": "Justify",
+      "done": "Attendance of {{name}} justified."
     }
   },
   "status": {
-    "credential": { "ACTIVE": "Active", "BLOCKED": "Blocked", "LOST": "Lost", "DEACTIVATED": "Deactivated" },
+    "credential": {
+      "ACTIVE": "Active",
+      "BLOCKED": "Blocked",
+      "LOST": "Lost",
+      "DEACTIVATED": "Deactivated"
+    },
     "reader": {
       "REGISTERED": "Registered",
       "ACTIVE": "Active",
@@ -811,16 +913,238 @@
       "DEGRADED": "Degraded",
       "MAINTENANCE": "Maintenance"
     },
-    "session": { "SCHEDULED": "Scheduled", "IN_PROGRESS": "In progress", "FINISHED": "Finished" },
-    "attendance": { "PENDING": "Pending", "PRESENT": "Present", "LATE": "Late", "ABSENT": "Absent" },
-    "decision": { "GRANTED": "Granted", "DENIED": "Denied" },
-    "user": { "ACTIVE": "Active", "INACTIVE": "Inactive", "SUSPENDED": "Suspended" },
-    "report": { "GENERATING": "Generating", "GENERATED": "Generated", "ERROR": "Error" },
-    "enrollment": { "COMPLETED": "Completed", "PENDING": "Pending" },
-    "shift": { "OPEN": "Open", "CLOSED": "Closed" },
-    "incident": { "OPEN": "Open", "RESOLVED": "Resolved" },
-    "outcome": { "ATTENDANCE": "Attendance", "ACCESS": "Access", "WORK_SHIFT": "Work shift", "REJECTED": "Rejected" },
-    "role": { "ADMIN": "Administrator", "TEACHER": "Teacher", "STUDENT": "Student", "STAFF": "Staff member" },
-    "space": { "AVAILABLE": "Available", "MAINTENANCE": "Maintenance" }
+    "session": {
+      "SCHEDULED": "Scheduled",
+      "IN_PROGRESS": "In progress",
+      "FINISHED": "Finished"
+    },
+    "attendance": {
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent",
+      "JUSTIFIED": "Justified"
+    },
+    "decision": {
+      "GRANTED": "Granted",
+      "DENIED": "Denied"
+    },
+    "user": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "SUSPENDED": "Suspended"
+    },
+    "report": {
+      "GENERATING": "Generating",
+      "GENERATED": "Generated",
+      "ERROR": "Error"
+    },
+    "enrollment": {
+      "COMPLETED": "Completed",
+      "PENDING": "Pending"
+    },
+    "shift": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "incident": {
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
+    "outcome": {
+      "ATTENDANCE": "Attendance",
+      "ACCESS": "Access",
+      "WORK_SHIFT": "Work shift",
+      "REJECTED": "Rejected",
+      "PENDING": "Processing"
+    },
+    "role": {
+      "ADMIN": "Administrator",
+      "TEACHER": "Teacher",
+      "STUDENT": "Student",
+      "STAFF": "Staff member"
+    },
+    "space": {
+      "AVAILABLE": "Available",
+      "MAINTENANCE": "Maintenance",
+      "OCCUPIED": "Occupied"
+    },
+    "reservation": {
+      "CONFIRMED": "Confirmed",
+      "CHECKED_IN": "In use",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "FORFEITED": "Released"
+    },
+    "reading": {
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected"
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Check the highlighted fields.",
+    "INVALID_EMAIL": "Enter a valid institutional email.",
+    "INVALID_CREDENTIALS": "Incorrect email or password.",
+    "INVALID_TOKEN": "Your session is no longer valid. Sign in again.",
+    "ACCOUNT_DISABLED": "Your account is not enabled. Contact the administrator.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in {{minutes}} minutes.",
+    "INVALID_CURSOR": "We couldn't continue the list. Reload the page.",
+    "INVALID_RANGE": "The start date must be before the end date.",
+    "HOLDER_NOT_FOUND": "We couldn't find a holder with that code.",
+    "CREDENTIAL_NOT_FOUND": "We couldn't find that credential.",
+    "NOTE_REQUIRED": "Enter a note to block the card.",
+    "ACTION_NOT_ALLOWED": "The current status doesn't allow this action.",
+    "HOLDER_HAS_ACTIVE_CARD": "The holder already has another active card.",
+    "ALREADY_LINKED": "The card is already linked to that holder.",
+    "ENROLLMENT_NOT_COMPLETED": "The student hasn't completed enrollment; the card can't be reactivated.",
+    "PERMISSION_NOT_FOUND": "The card has no exception for that space.",
+    "READER_ID_INVALID": "The ID must look like RDR-A-301.",
+    "READER_CONFIGURATION_INVALID": "The configuration is not valid. Check the highlighted fields.",
+    "READER_NOT_FOUND": "We couldn't find that reader.",
+    "READER_ID_TAKEN": "A reader with that ID already exists.",
+    "INCIDENT_NOT_FOUND": "We couldn't find that incident.",
+    "INCIDENT_ALREADY_RESOLVED": "The incident was already resolved.",
+    "TAP_EVENT_NOT_FOUND": "We couldn't find that tap.",
+    "INVALID_CARD_UID": "The UID is not valid. Use the format 04:3D:9B:12:8F.",
+    "SESSION_NOT_FOUND": "We couldn't find that session.",
+    "NOT_YOUR_SESSION": "This session is not yours.",
+    "SESSION_NOT_STARTED": "The session hasn't started yet.",
+    "NOTHING_TO_CONFIRM": "There are no pending marks to confirm.",
+    "STUDENT_NOT_ENROLLED": "The student is not enrolled in this class.",
+    "SPACE_NOT_FOUND": "We couldn't find that space.",
+    "SPACE_CODE_EXISTS": "A space with that code already exists.",
+    "INVALID_SPACE_TYPE": "The space type is not valid.",
+    "INVALID_CAPACITY": "Capacity must be greater than 0.",
+    "INVALID_ACCESS_POLICY": "The access policy is not valid.",
+    "INVALID_ROLE": "One of the roles is not valid.",
+    "INVALID_SPACE_STATUS": "The space status is not valid.",
+    "INVALID_TIME_SLOT": "Complete the time slot; the end must be after the start.",
+    "SPACE_NOT_RESERVABLE": "This space doesn't take reservations (or is under maintenance).",
+    "HOLDER_WITHOUT_ACTIVE_CREDENTIAL": "The holder doesn't have an active card.",
+    "ROLE_NOT_ALLOWED": "The space doesn't admit this holder's role.",
+    "SLOT_NOT_IN_FUTURE": "The time slot must be after the current campus time.",
+    "RESERVATION_OVERLAP": "That time slot overlaps another reservation.",
+    "INVALID_RESERVATION_STATE": "Only a confirmed reservation can be cancelled.",
+    "RESERVATION_NOT_FOUND": "We couldn't find that reservation.",
+    "INVALID_DATA_TYPE": "The data type is not valid.",
+    "INVALID_SOURCE_CONTEXT": "The data source is not valid.",
+    "INVALID_REPORT_TYPE": "The report type is not valid.",
+    "INVALID_PERIOD": "The period is not valid.",
+    "REPORT_NOT_FOUND": "We couldn't find that report.",
+    "FORBIDDEN": "Your role isn't allowed to do this.",
+    "NOT_FOUND": "We couldn't find what you were looking for.",
+    "CONFLICT": "The action couldn't be completed in the current state. Reload and try again.",
+    "NETWORK": "We couldn't reach the server. Check your connection and try again.",
+    "TIMEOUT": "The server took too long to answer. Try again.",
+    "UNKNOWN": "Something went wrong. Try again.",
+    "BAD_REQUEST": "The request is not valid. Check the data you entered.",
+    "SERVER": "The server failed to process the request. Try again or tell the backend team."
+  },
+  "connection": {
+    "connecting": "Connecting to the server…",
+    "coldStart": "The first answer can take up to a minute while the server starts.",
+    "unreachable": "We couldn't reach the server",
+    "unreachableHint": "It may be starting or offline. Try again in a few seconds."
+  },
+  "clock": {
+    "title": "Campus time",
+    "setTo": "Date and time",
+    "apply": "Apply",
+    "demoStart": "Demo start",
+    "offlineWarning": "A jump of more than a few minutes leaves readers OFFLINE until their next heartbeat (the Wokwi one sends one per minute). Wait until they are ACTIVE again before tapping a card, or move the clock in small steps.",
+    "moved": "Campus time: {{time}}.",
+    "movedBigJump": "Campus time: {{time}}. Readers may stay OFFLINE until their next heartbeat.",
+    "notSimulated": "The server clock follows real time and can't be moved.",
+    "realTime": "The server uses real time; it can't be moved."
+  },
+  "portalInfo": {
+    "greeting": "Hi, {{name}}",
+    "message": "Your TarjePAFI credential works on the campus readers. The web platform is for administration and teachers."
+  },
+  "reservations": {
+    "title": "Reservations",
+    "subtitle": "Reserve spaces for students and staff, and follow their use.",
+    "explain": "The holder must tap their card at the reader of the space between the start of the reservation and 10 minutes later. Otherwise the reservation is released (Released) and the slot is free again.",
+    "rule": "Check in with the card at the reader of the space within 10 minutes after the start, or the reservation is released.",
+    "live": "Live (every 5 s)",
+    "active": {
+      "title": "In progress now",
+      "subtitle": "Confirmed or in-use reservations whose slot contains the campus time.",
+      "emptyTitle": "No reservations in progress",
+      "emptyMessage": "Reservations will show up here during their slot."
+    },
+    "bySpace": {
+      "title": "Reservations of the space",
+      "emptyTitle": "No reservations on those dates",
+      "emptyMessage": "Choose another space or range, or create a reservation."
+    },
+    "fields": {
+      "code": "Code",
+      "space": "Space",
+      "holder": "Holder",
+      "slot": "Slot",
+      "status": "Status",
+      "from": "From",
+      "to": "To",
+      "start": "Start",
+      "end": "End",
+      "checkInWindowEnd": "Check-in until",
+      "checkedInAt": "Check-in",
+      "createdAt": "Created"
+    },
+    "create": {
+      "open": "New reservation",
+      "title": "New reservation",
+      "subtitle": "Reserve a slot for a holder.",
+      "holderPlaceholder": "Search by name or code",
+      "submit": "Reserve",
+      "done": "Reservation {{code}} confirmed."
+    },
+    "detail": {
+      "open": "Details"
+    },
+    "cancel": {
+      "short": "Cancel",
+      "title": "Cancel reservation",
+      "message": "Reservation {{code}} will be cancelled and the slot will be free again.",
+      "confirm": "Cancel reservation",
+      "done": "Reservation {{code}} cancelled."
+    }
+  },
+  "workShifts": {
+    "title": "Staff shifts",
+    "subtitle": "Staff entry and exit through the campus turnstiles, and their time inside.",
+    "tableTitle": "Shifts",
+    "tableSubtitle": "They open when entering the campus and close when leaving, with the card.",
+    "emptyTitle": "No shifts match those filters",
+    "emptyMessage": "Change the staff member, status or date.",
+    "fields": {
+      "holder": "Staff member",
+      "status": "Status",
+      "date": "Date"
+    },
+    "columns": {
+      "entry": "Entry",
+      "exit": "Exit",
+      "worked": "Worked",
+      "duration": "Duration"
+    },
+    "kpis": {
+      "shifts": "Shifts",
+      "open": "Open",
+      "openCaption": "Staff inside the campus",
+      "worked": "Time worked",
+      "workedCaption": "Sum of the closed shifts"
+    },
+    "presences": {
+      "title": "Campus presences",
+      "pickTitle": "Choose a staff member",
+      "pickHolder": "Choose a staff member in the filter to see their stays and the total hours.",
+      "total": "Total in the range: {{total}} (open stays are not added).",
+      "inside": "Still inside",
+      "emptyTitle": "No stays in the range",
+      "emptyMessage": "There are no entries on those dates."
+    },
+    "clearDate": "Clear the date"
   }
 }

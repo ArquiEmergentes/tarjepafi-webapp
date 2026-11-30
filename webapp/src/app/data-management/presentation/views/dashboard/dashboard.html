@@ -5,9 +5,6 @@
         <span class="dot"></span>{{ 'dashboard.live' | translate: { time: (date(d.now) | date: 'HH:mm' : 'UTC') } }}
       </span>
     }
-    <button mat-stroked-button type="button" [disabled]="refreshing() || loading()" (click)="load()">
-      <mat-icon>refresh</mat-icon>{{ 'dashboard.refresh' | translate }}
-    </button>
   </tp-page-header>
 
   @if (loading()) {
@@ -21,7 +18,7 @@
       </tp-empty-state>
     </div>
   } @else if (data(); as d) {
-    <div class="kpis" [class.refreshing]="refreshing()">
+    <div class="kpis">
       <tp-kpi-card
         [label]="'dashboard.kpis.attendance' | translate"
         [value]="d.attendance.rate === null ? '—' : d.attendance.rate"
@@ -44,7 +41,7 @@
         [suffix]="'/ ' + d.readers.total"
         icon="sensors"
         [tone]="d.readers.offline.length ? 'warning' : 'success'"
-        [caption]="'dashboard.kpis.readersCaption' | translate: { count: d.readers.offline.length }"
+        [caption]="'dashboard.kpis.readersCaption' | translate: { count: d.readers.offline.length, incidents: d.readers.withIncidents }"
       />
       <tp-kpi-card
         [label]="'dashboard.kpis.credentials' | translate"
@@ -54,20 +51,30 @@
         tone="brand"
         [caption]="'dashboard.kpis.credentialsCaption' | translate: { count: d.credentials.total - d.credentials.byStatus.ACTIVE }"
       />
+      @if (d.occupancy; as o) {
+        <tp-kpi-card
+          [label]="'dashboard.kpis.occupancy' | translate"
+          [value]="o.currentOccupancy"
+          [suffix]="'/ ' + o.capacity"
+          icon="groups"
+          [tone]="o.isFull ? 'error' : 'brand'"
+          [caption]="(o.isFull ? 'dashboard.kpis.occupancyFull' : 'dashboard.kpis.occupancyCaption') | translate: { space: o.spaceName }"
+        />
+      }
     </div>
 
     <div class="grid-2">
       <article class="tp-card">
         <header class="card-head">
           <div>
-            <h3>{{ 'dashboard.sessions.title' | translate }}</h3>
-            <p class="tp-muted">{{ 'dashboard.sessions.subtitle' | translate }}</p>
+            <h3>{{ 'dashboard.attendance.title' | translate }}</h3>
+            <p class="tp-muted">{{ 'dashboard.attendance.subtitle' | translate: { total: d.attendance.total } }}</p>
           </div>
         </header>
-        @if (sessionBars().length === 0) {
-          <tp-empty-state icon="event_available" [title]="'dashboard.sessions.emptyTitle' | translate" [message]="'dashboard.sessions.emptyMessage' | translate" />
+        @if (d.attendance.total === 0) {
+          <tp-empty-state icon="event_available" [title]="'dashboard.attendance.emptyTitle' | translate" [message]="'dashboard.attendance.emptyMessage' | translate" />
         } @else {
-          <tp-bar-list [items]="sessionBars()" [max]="maxEnrolled()" [ariaLabel]="'dashboard.sessions.title' | translate" />
+          <tp-bar-list [items]="attendanceBars()" [max]="d.attendance.total" [ariaLabel]="'dashboard.attendance.title' | translate" />
         }
       </article>
 
@@ -94,10 +101,10 @@
         <header class="card-head">
           <div>
             <h3>{{ 'dashboard.taps.title' | translate }}</h3>
-            <p class="tp-muted">{{ 'dashboard.taps.subtitle' | translate: { count: d.tapsToday } }}</p>
+            <p class="tp-muted">{{ 'dashboard.taps.subtitle' | translate: { count: d.readings.today } }}</p>
           </div>
         </header>
-        @if (d.tapsToday === 0) {
+        @if (d.readings.today === 0) {
           <tp-empty-state icon="contactless" [title]="'dashboard.taps.emptyTitle' | translate" [message]="'dashboard.taps.emptyMessage' | translate" />
         } @else {
           <tp-column-chart [points]="hourColumns()" [ariaLabel]="'dashboard.taps.title' | translate" />
@@ -124,7 +131,7 @@
         </div>
         <a mat-stroked-button routerLink="/admin/simulator">{{ 'dashboard.recent.link' | translate }}</a>
       </header>
-      @if (d.recent.length === 0) {
+      @if (d.readings.recent.length === 0) {
         <tp-empty-state icon="contactless" [title]="'dashboard.taps.emptyTitle' | translate" [message]="'dashboard.taps.emptyMessage' | translate" />
       } @else {
         <div class="tp-table-wrap">
@@ -138,17 +145,25 @@
               </tr>
             </thead>
             <tbody>
-              @for (e of d.recent; track e.id) {
+              @for (r of d.readings.recent; track r.id) {
+                @let x = reading(r);
                 <tr>
-                  <td class="nowrap mono">{{ date(e.tappedAt) | date: 'HH:mm:ss' : 'UTC' }}</td>
-                  <td><span class="stack"><strong>{{ e.displayMessage }}</strong><small class="uid">{{ e.cardUid }}</small></span></td>
+                  <td class="nowrap mono">{{ date(r.occurredAt) | date: 'HH:mm:ss' : 'UTC' }}</td>
                   <td>
                     <span class="stack">
-                      <strong>{{ spaceName(d.readers.byId.get(e.readerId)?.spaceId) }}</strong>
-                      <small>{{ e.readerId }}</small>
+                      <strong class="uid">{{ x.uid }}</strong>
+                      @if (x.reason) {
+                        <small>{{ 'accessRecords.reasons.' + x.reason | translate }}</small>
+                      }
                     </span>
                   </td>
-                  <td><tp-status-badge kind="outcome" [status]="e.outcome" /></td>
+                  <td>
+                    <span class="stack">
+                      <strong>{{ spaceName(x.spaceId) }}</strong>
+                      <small>{{ r.subjectId }}</small>
+                    </span>
+                  </td>
+                  <td><tp-status-badge kind="reading" [status]="x.outcome" /></td>
                 </tr>
               }
             </tbody>

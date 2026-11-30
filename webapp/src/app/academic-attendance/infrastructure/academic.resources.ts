@@ -1,61 +1,29 @@
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
-import { EnrollmentStatus } from '../domain/model/academic-catalog.entities';
-import { AttendanceRole, AttendanceSource, AttendanceStatus } from '../domain/model/attendance-record.entity';
-import { SessionStatus, SessionType } from '../domain/model/session.entity';
+import { AttendanceCounts, CourseProps } from '../domain/model/academic-catalog.entities';
+import { AttendanceRecordProps } from '../domain/model/attendance-record.entity';
+import { SessionProps } from '../domain/model/session.entity';
 
-export interface CourseResource extends BaseResource {
-  code: string;
-  name: string;
-  subject: string;
+export type CourseResource = Omit<CourseProps, 'section'> & { section?: string | null };
+export type SessionResource = SessionProps;
+export type AttendanceRecordResource = Omit<AttendanceRecordProps, 'cursor'> & { cursor: string | number };
+
+export interface SessionSummaryResource {
+  session: SessionResource;
+  course: CourseResource | null;
+  teacherRecord: AttendanceRecordResource | null;
+  counts: AttendanceCounts;
 }
 
-export interface ClassScheduleResource extends BaseResource {
-  courseId: string;
-  section: string;
-  teacherId: string;
-  spaceId: string;
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-  term: string;
+export interface SessionDetailResource extends SessionSummaryResource {
+  roster: { cardHolderId: string; fullName: string; code: string; record: AttendanceRecordResource | null }[];
 }
 
-export interface EnrollmentResource extends BaseResource {
-  studentId: string;
-  scheduleId: string;
-  term: string;
-  status: EnrollmentStatus;
+export interface MyClassAttendanceResource {
+  record: AttendanceRecordResource;
+  session: SessionResource;
+  course: CourseResource | null;
 }
 
-export interface SessionResource extends BaseResource {
-  type: SessionType;
-  scheduleId: string | null;
-  title: string;
-  spaceId: string;
-  date: string;
-  scheduledStart: string;
-  scheduledEnd: string;
-  toleranceMinutes: number;
-  status: SessionStatus;
-}
-
-export interface SessionParticipantResource extends BaseResource {
-  sessionId: string;
-  cardHolderId: string;
-}
-
-export interface AttendanceRecordResource extends BaseResource {
-  tapEventId: string | null;
-  sessionId: string;
-  cardHolderId: string;
-  role: AttendanceRole;
-  checkInAt: string | null;
-  checkOutAt: string | null;
-  durationMinutes: number | null;
-  status: AttendanceStatus;
-  confirmedAt: string | null;
-  source: AttendanceSource;
-  modifiedBy: string | null;
-  modifiedAt: string | null;
-  editReason: string | null;
+export interface MeetingResource {
+  session: SessionResource;
+  record: AttendanceRecordResource | null;
 }

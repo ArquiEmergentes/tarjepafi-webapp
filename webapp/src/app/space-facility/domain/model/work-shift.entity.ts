@@ -1,4 +1,4 @@
-import { LocalDateTime, datePart, minutesBetween } from '../../../shared/domain/date-time';
+import { LocalDateTime } from '../../../shared/domain/date-time';
 
 export type WorkShiftStatus = 'OPEN' | 'CLOSED';
 
@@ -9,10 +9,13 @@ export interface WorkShiftProps {
   entryAt: LocalDateTime;
   exitAt: LocalDateTime | null;
   workedMinutes: number | null;
-  status: WorkShiftStatus;
+  status: WorkShiftStatus | string;
 }
 
-/** Jornada de un trabajador (US24). */
+/**
+ * Jornada de un trabajador (US24). Se abre y se cierra en el backend cuando el trabajador pasa su tarjeta por
+ * la entrada y la salida del campus; aquí solo se lee.
+ */
 export class WorkShift {
   readonly id: string;
   readonly cardHolderId: string;
@@ -20,7 +23,7 @@ export class WorkShift {
   readonly entryAt: LocalDateTime;
   readonly exitAt: LocalDateTime | null;
   readonly workedMinutes: number | null;
-  readonly status: WorkShiftStatus;
+  readonly status: WorkShiftStatus | string;
 
   constructor(props: WorkShiftProps) {
     this.id = props.id;
@@ -32,19 +35,7 @@ export class WorkShift {
     this.status = props.status;
   }
 
-  static open(id: string, cardHolderId: string, at: LocalDateTime): WorkShift {
-    return new WorkShift({ id, cardHolderId, date: datePart(at), entryAt: at, exitAt: null, workedMinutes: null, status: 'OPEN' });
-  }
-
   isOpen(): boolean {
     return this.status === 'OPEN';
-  }
-
-  close(at: LocalDateTime): WorkShift {
-    return new WorkShift({ ...this.toProps(), exitAt: at, workedMinutes: minutesBetween(this.entryAt, at), status: 'CLOSED' });
-  }
-
-  toProps(): WorkShiftProps {
-    return { ...this };
   }
 }

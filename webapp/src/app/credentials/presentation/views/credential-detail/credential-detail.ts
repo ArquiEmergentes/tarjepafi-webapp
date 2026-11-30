@@ -1,7 +1,6 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -14,13 +13,17 @@ import { PageHeader } from '../../../../shared/presentation/components/page-head
 import { Skeleton } from '../../../../shared/presentation/components/skeleton/skeleton';
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
-import { CredentialsStore } from '../../../application/credentials.store';
-import { CredentialAction } from '../../../domain/model/credential.entity';
+import { toApiProblem } from '../../../../shared/infrastructure/api-error';
+import { CredentialRow, CredentialsStore, toRow } from '../../../application/credentials.store';
+import { Credential, CredentialAction } from '../../../domain/model/credential.entity';
 import { CredentialStatusChange, SYSTEM_ACTOR } from '../../../domain/model/credential-status-change.entity';
 import { CredentialPermissions } from '../../components/credential-permissions/credential-permissions';
 import { CredentialActions } from '../../credential-actions.service';
 
-/** A2 · Detalle de credencial: acciones, titular, historial de estados y permisos. */
+/**
+ * A2 · Detalle de credencial (`GET /credentials/{id}`): acciones según `availableActions`, titular,
+ * historial (`/history`) y permisos.
+ */
 @Component({
   selector: 'tp-credential-detail',
   imports: [
@@ -40,9 +43,9 @@ export class CredentialDetailPage {
   private readonly session = inject(SESSION_PORT);
   protected readonly lang = inject(LanguageService);
 
-  protected readonly row = computed(() => this.store.row(this.credentialId()));
-  protected readonly loading = computed(() => !this.store.loaded() && !this.store.loadError());
-  protected readonly failed = computed(() => this.store.loadError() && !this.store.loaded());
+  protected readonly row = signal<CredentialRow | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
 
   protected readonly history = signal<CredentialStatusChange[]>([]);
   protected readonly historyLoading = signal(true);
@@ -50,16 +53,28 @@ export class CredentialDetailPage {
   protected readonly busy = signal(false);
 
   constructor() {
-    void this.reload();
     effect(() => {
-      void this.loadHistory(this.credentialId());
+      const id = this.credentialId();
+      void this.reload(id);
+      void this.loadHistory(id);
     });
   }
 
-  protected async reload(): Promise<void> {
-    await this.store.ensureLoaded();
-    if (this.store.loadError() && !this.store.loaded()) {
-      this.toast.errorWithRetry('common.loadError', () => void this.store.load());
+  protected async reload(id = this.credentialId()): Promise<void> {
+    this.loading.set(true);
+    this.failed.set(false);
+    try {
+      this.row.set(await this.store.get(id));
+    } catch (error) {
+      // 404 CREDENTIAL_NOT_FOUND → estado "no encontrada"; el resto, error con reintento.
+      if (toApiProblem(error).status === 404) {
+        this.row.set(null);
+      } else {
+        this.failed.set(true);
+        this.toast.errorWithRetry('common.loadError', () => void this.reload(id));
+      }
+    } finally {
+      this.loading.set(false);
     }
   }
 
@@ -67,7 +82,7 @@ export class CredentialDetailPage {
     this.historyLoading.set(true);
     this.historyFailed.set(false);
     try {
-      this.history.set(await firstValueFrom(this.store.history(id)));
+      this.history.set(await this.store.history(id));
     } catch {
       this.historyFailed.set(true);
     } finally {
@@ -89,7 +104,7 @@ export class CredentialDetailPage {
     const row = this.row();
     if (!row) return;
     this.busy.set(true);
-    if (await this.actions.run(row, action)) await this.loadHistory(row.credential.id);
+    await this.applyUpdate(await this.actions.run(row, action));
     this.busy.set(false);
   }
 
@@ -97,7 +112,14 @@ export class CredentialDetailPage {
     const row = this.row();
     if (!row) return;
     this.busy.set(true);
-    if (await this.actions.link(row)) await this.loadHistory(row.credential.id);
+    await this.applyUpdate(await this.actions.link(row));
     this.busy.set(false);
+  }
+
+  /** Muestra la tarjeta que devolvió la API y recarga el historial que escribió el backend. */
+  private async applyUpdate(updated: Credential | null): Promise<void> {
+    if (!updated) return;
+    this.row.set(toRow(updated));
+    await this.loadHistory(updated.id);
   }
 }

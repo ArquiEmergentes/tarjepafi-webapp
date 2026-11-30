@@ -37,6 +37,14 @@ export const NAVIGATION: Record<SessionRole, NavSection[]> = {
       ],
     },
     {
+      titleKey: 'nav.sections.spaces',
+      items: [
+        { labelKey: 'nav.spaces', icon: 'location_city', route: '/admin/spaces' },
+        { labelKey: 'nav.reservations', icon: 'event_available', route: '/admin/reservations' },
+        { labelKey: 'nav.workShifts', icon: 'badge', route: '/admin/work-shifts' },
+      ],
+    },
+    {
       titleKey: 'nav.sections.data',
       items: [{ labelKey: 'nav.reports', icon: 'bar_chart', route: '/admin/reports' }],
     },
@@ -52,19 +60,14 @@ export const NAVIGATION: Record<SessionRole, NavSection[]> = {
     },
     { titleKey: 'nav.sections.account', items: [PROFILE] },
   ],
-  STUDENT: [
-    { titleKey: 'nav.sections.portal', items: [{ labelKey: 'nav.comingSoon', icon: 'hourglass_top', route: '/coming-soon' }] },
-    { titleKey: 'nav.sections.account', items: [PROFILE] },
-  ],
-  STAFF: [
-    { titleKey: 'nav.sections.portal', items: [{ labelKey: 'nav.comingSoon', icon: 'hourglass_top', route: '/coming-soon' }] },
-    { titleKey: 'nav.sections.account', items: [PROFILE] },
-  ],
+  // Sin vistas en la web: el backend no tiene rutas para ellos (ven la pantalla informativa `/portal`).
+  STUDENT: [],
+  STAFF: [],
 };
 
 export const HOME_BY_ROLE: Record<SessionRole, string> = {
   ADMIN: '/admin/dashboard',
   TEACHER: '/teacher/sessions',
-  STUDENT: '/coming-soon',
-  STAFF: '/coming-soon',
+  STUDENT: '/portal',
+  STAFF: '/portal',
 };

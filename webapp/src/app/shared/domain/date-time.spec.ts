@@ -1,4 +1,6 @@
-import { addMinutes, combine, dayOfWeek, formatDuration, minutesBetween } from './date-time';
+import {
+  addMinutes, combine, dayOfWeek, formatDuration, minutesBetween, normalizeLocalDateTime, toDisplayDate, toInputValue,
+} from './date-time';
 
 describe('date-time', () => {
   it('suma minutos cruzando la hora', () => {
@@ -22,5 +24,23 @@ describe('date-time', () => {
 
   it('combina fecha y hora', () => {
     expect(combine('2026-10-07', '10:00')).toBe('2026-10-07T10:00:00');
+  });
+
+  it('normaliza fechas locales sin zona para la API, sin mover la hora', () => {
+    expect(normalizeLocalDateTime('2026-10-07T10:00')).toBe('2026-10-07T10:00:00');
+    expect(normalizeLocalDateTime('2026-10-07T10:00:30.123')).toBe('2026-10-07T10:00:30');
+    expect(normalizeLocalDateTime('2026-10-07T23:59:59')).toBe('2026-10-07T23:59:59');
+  });
+
+  it('muestra la misma hora que envió la API (DatePipe con UTC)', () => {
+    const d = toDisplayDate('2026-10-07T09:50:00');
+    expect(d?.getUTCHours()).toBe(9);
+    expect(d?.getUTCMinutes()).toBe(50);
+    expect(toDisplayDate(null)).toBeNull();
+    expect(toDisplayDate('no-es-fecha')).toBeNull();
+  });
+
+  it('convierte al formato de datetime-local', () => {
+    expect(toInputValue('2026-10-07T09:50:00')).toBe('2026-10-07T09:50');
   });
 });

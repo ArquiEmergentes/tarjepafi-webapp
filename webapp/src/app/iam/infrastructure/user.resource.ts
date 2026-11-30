@@ -1,14 +1,19 @@
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
 import { UserRole, UserStatus } from '../domain/model/user.entity';
 
-export interface UserResource extends BaseResource {
+/** `user` de `POST /auth/sign-in` y `GET /auth/me` (la contraseña nunca viaja de vuelta). */
+export interface UserResource {
+  id: string;
   email: string;
-  /** Texto plano: solo para la demo con json-server. Nunca sale de la capa de infraestructura. */
-  password?: string;
   role: UserRole;
   status: UserStatus;
   cardHolderId: string | null;
   fullName: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Respuesta de `POST /auth/sign-in`. */
+export interface SignInResource {
+  token: string;
+  user: UserResource;
 }

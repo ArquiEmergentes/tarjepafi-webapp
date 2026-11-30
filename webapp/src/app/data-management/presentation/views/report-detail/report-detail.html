@@ -30,7 +30,7 @@
           [title]="('reports.states.' + d.report.status + '.title') | translate"
           [message]="('reports.states.' + d.report.status + '.message') | translate"
         >
-          <button mat-stroked-button type="button" (click)="load()"><mat-icon>refresh</mat-icon>{{ 'dashboard.refresh' | translate }}</button>
+          <button mat-stroked-button type="button" (click)="load()"><mat-icon>refresh</mat-icon>{{ 'common.retry' | translate }}</button>
         </tp-empty-state>
       </div>
     } @else if (!d.report.hasData()) {

@@ -1,37 +1,48 @@
 import { LocalDateTime } from '../../../shared/domain/date-time';
+import { CardHolder } from './card-holder.entity';
 
+/** Estados conocidos; la API puede agregar otros (se muestran en tono neutro). */
 export type CredentialStatus = 'ACTIVE' | 'BLOCKED' | 'LOST' | 'DEACTIVATED';
 export type CredentialAction = 'BLOCK' | 'REPORT_LOST' | 'DEACTIVATE' | 'REACTIVATE';
 
-/** Máquina de estados de la tarjeta (regla 6.B). */
-const TRANSITIONS: Record<CredentialAction, { from: readonly CredentialStatus[]; to: CredentialStatus }> = {
-  BLOCK: { from: ['ACTIVE'], to: 'BLOCKED' },
-  REPORT_LOST: { from: ['ACTIVE'], to: 'LOST' },
-  DEACTIVATE: { from: ['ACTIVE', 'BLOCKED', 'LOST'], to: 'DEACTIVATED' },
-  REACTIVATE: { from: ['BLOCKED', 'LOST', 'DEACTIVATED'], to: 'ACTIVE' },
-};
+export const CREDENTIAL_STATUSES: readonly CredentialStatus[] = ['ACTIVE', 'BLOCKED', 'LOST', 'DEACTIVATED'];
 
-export const CREDENTIAL_ACTIONS: readonly CredentialAction[] = ['BLOCK', 'REPORT_LOST', 'DEACTIVATE', 'REACTIVATE'];
+/** Ruta de la acción en la API: `POST /credentials/{id}/{ruta}`. */
+export const CREDENTIAL_ACTION_PATHS: Record<CredentialAction, string> = {
+  BLOCK: 'block',
+  REPORT_LOST: 'report-lost',
+  DEACTIVATE: 'deactivate',
+  REACTIVATE: 'reactivate',
+};
 
 export interface CredentialProps {
   id: string;
   cardUid: string;
   /** null = tarjeta en stock, sin titular vinculado. */
   cardHolderId: string | null;
-  status: CredentialStatus;
+  status: CredentialStatus | string;
   issuedAt: LocalDateTime;
   statusChangedAt: LocalDateTime;
   lastUsedAt: LocalDateTime | null;
+  /** Lo que el estado actual permite, según el backend (habilita los botones). */
+  availableActions: readonly CredentialAction[];
+  holder: CardHolder | null;
 }
 
+/**
+ * Tarjeta NFC tal como la devuelve la API. La máquina de estados vive en el backend: aquí solo se
+ * consultan `availableActions` para habilitar botones.
+ */
 export class Credential {
   readonly id: string;
   readonly cardUid: string;
   readonly cardHolderId: string | null;
-  readonly status: CredentialStatus;
+  readonly status: CredentialStatus | string;
   readonly issuedAt: LocalDateTime;
   readonly statusChangedAt: LocalDateTime;
   readonly lastUsedAt: LocalDateTime | null;
+  readonly holder: CardHolder | null;
+  private readonly actions: readonly CredentialAction[];
 
   constructor(props: CredentialProps) {
     this.id = props.id;
@@ -41,6 +52,8 @@ export class Credential {
     this.issuedAt = props.issuedAt;
     this.statusChangedAt = props.statusChangedAt;
     this.lastUsedAt = props.lastUsedAt;
+    this.holder = props.holder;
+    this.actions = props.availableActions;
   }
 
   isActive(): boolean {
@@ -51,42 +64,12 @@ export class Credential {
     return this.cardHolderId !== null;
   }
 
+  /** Acciones que el backend permite en el estado actual. */
+  availableActions(): readonly CredentialAction[] {
+    return this.actions;
+  }
+
   can(action: CredentialAction): boolean {
-    return TRANSITIONS[action].from.includes(this.status);
-  }
-
-  canBeBlocked(): boolean {
-    return this.can('BLOCK');
-  }
-
-  canBeReportedLost(): boolean {
-    return this.can('REPORT_LOST');
-  }
-
-  canBeDeactivated(): boolean {
-    return this.can('DEACTIVATE');
-  }
-
-  canBeReactivated(): boolean {
-    return this.can('REACTIVATE');
-  }
-
-  /** Acciones disponibles en el estado actual. */
-  availableActions(): CredentialAction[] {
-    return CREDENTIAL_ACTIONS.filter((a) => this.can(a));
-  }
-
-  /** Aplica la transición; lanza error si no está permitida desde el estado actual. */
-  apply(action: CredentialAction, at: LocalDateTime): Credential {
-    if (!this.can(action)) throw new Error(`Transición ${action} no permitida desde ${this.status}`);
-    return new Credential({ ...this.toProps(), status: TRANSITIONS[action].to, statusChangedAt: at });
-  }
-
-  linkTo(cardHolderId: string): Credential {
-    return new Credential({ ...this.toProps(), cardHolderId });
-  }
-
-  toProps(): CredentialProps {
-    return { ...this };
+    return this.actions.includes(action);
   }
 }

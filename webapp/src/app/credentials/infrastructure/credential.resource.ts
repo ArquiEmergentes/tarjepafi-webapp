@@ -1,18 +1,24 @@
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
-import { CredentialStatus } from '../domain/model/credential.entity';
+import { CredentialAction, CredentialStatus } from '../domain/model/credential.entity';
 import { StatusChangeReason } from '../domain/model/credential-status-change.entity';
 import { PermissionEffect } from '../domain/model/credential-permission.entity';
+import { CardHolderResource } from './card-holder.resource';
 
-export interface CredentialResource extends BaseResource {
+/** `Credential` de la API. */
+export interface CredentialResource {
+  id: string;
   cardUid: string;
   cardHolderId: string | null;
-  status: CredentialStatus;
+  status: CredentialStatus | string;
   issuedAt: string;
   statusChangedAt: string;
   lastUsedAt: string | null;
+  availableActions: CredentialAction[] | null;
+  holder: CardHolderResource | null;
 }
 
-export interface CredentialStatusChangeResource extends BaseResource {
+/** Entrada de `GET /credentials/{id}/history`. */
+export interface CredentialStatusChangeResource {
+  id: string;
   credentialId: string;
   fromStatus: CredentialStatus;
   toStatus: CredentialStatus;
@@ -22,8 +28,20 @@ export interface CredentialStatusChangeResource extends BaseResource {
   note?: string | null;
 }
 
-export interface CredentialPermissionResource extends BaseResource {
+/** `Permission` de `GET/PUT /credentials/{id}/permissions[/{spaceId}]`. */
+export interface CredentialPermissionResource {
+  id: string;
   credentialId: string;
   spaceId: string;
   effect: PermissionEffect;
+}
+
+/** Respuesta de la verificación de matrículas (vista previa y ejecución). */
+export interface EnrollmentVerificationResource {
+  executedAt: string;
+  deadline: string;
+  deadlinePassed: boolean;
+  deactivated: CredentialResource[];
+  unchangedCount: number;
+  failedCount: number;
 }

@@ -12,7 +12,7 @@ export interface CardHolderProps {
   enrollmentStatus: EnrollmentStatus | null;
 }
 
-/** Titular de una tarjeta. Sus datos provienen del Sistema Académico (simulado). */
+/** Titular de una tarjeta (`GET /card-holders`). */
 export class CardHolder {
   readonly id: string;
   readonly code: string;
@@ -34,11 +34,6 @@ export class CardHolder {
 
   isStudent(): boolean {
     return this.role === 'STUDENT';
-  }
-
-  /** Un estudiante sin matrícula completa no puede tener su tarjeta activa. */
-  hasPendingEnrollment(): boolean {
-    return this.isStudent() && this.enrollmentStatus !== 'COMPLETED';
   }
 
   toProps(): CardHolderProps {

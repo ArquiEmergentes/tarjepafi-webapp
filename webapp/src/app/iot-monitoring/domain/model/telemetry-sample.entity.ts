@@ -1,7 +1,6 @@
 import { LocalDateTime } from '../../../shared/domain/date-time';
-import { ReaderStatus } from './reader.entity';
 
-/** Umbral a partir del cual la señal se considera débil. */
+/** Umbral de señal débil documentado por la API (por debajo, el backend pasa el lector a DEGRADED). */
 export const WEAK_SIGNAL_DBM = -75;
 
 export interface TelemetrySampleProps {
@@ -13,7 +12,7 @@ export interface TelemetrySampleProps {
   /** Segundos desde el último reinicio. */
   uptime: number;
   firmwareVersion: string;
-  status: ReaderStatus;
+  status: string;
 }
 
 export class TelemetrySample {
@@ -23,7 +22,7 @@ export class TelemetrySample {
   readonly signalStrength: number;
   readonly uptime: number;
   readonly firmwareVersion: string;
-  readonly status: ReaderStatus;
+  readonly status: string;
 
   constructor(props: TelemetrySampleProps) {
     this.id = props.id;
@@ -35,11 +34,8 @@ export class TelemetrySample {
     this.status = props.status;
   }
 
+  /** Para resaltar la muestra en la tabla y el gráfico. */
   hasWeakSignal(): boolean {
     return this.signalStrength < WEAK_SIGNAL_DBM;
-  }
-
-  toProps(): TelemetrySampleProps {
-    return { ...this };
   }
 }

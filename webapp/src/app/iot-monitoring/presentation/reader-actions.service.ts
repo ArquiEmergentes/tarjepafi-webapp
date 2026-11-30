@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { errorMessageKey } from '../../shared/infrastructure/api-error';
 import { DialogService } from '../../shared/presentation/services/dialog.service';
 import { ToastService } from '../../shared/presentation/services/toast.service';
 import { ReadersStore } from '../application/readers.store';
@@ -13,7 +14,7 @@ const ICONS: Record<ReaderAction, string> = {
   END_MAINTENANCE: 'task_alt',
 };
 
-/** Orquesta confirmación → caso de uso → toast para las acciones sobre lectores. */
+/** Orquesta confirmación → llamada a la API → toast para las acciones sobre lectores. */
 @Injectable({ providedIn: 'root' })
 export class ReaderActions {
   private readonly store = inject(ReadersStore);
@@ -24,7 +25,8 @@ export class ReaderActions {
     return ICONS[action];
   }
 
-  async run(reader: Reader, action: ReaderAction): Promise<boolean> {
+  /** Devuelve el lector actualizado, o null si se canceló o falló. */
+  async run(reader: Reader, action: ReaderAction): Promise<Reader | null> {
     const confirmed = await firstValueFrom(
       this.dialogs.confirm({
         title: `readers.actions.${action}.title`,
@@ -35,28 +37,14 @@ export class ReaderActions {
         icon: ICONS[action],
       }),
     );
-    if (!confirmed) return false;
+    if (!confirmed) return null;
     const result = await this.store.changeStatus(reader.id, action);
     if (result.ok) {
       this.toast.success(`readers.actions.${action}.done`, { id: reader.id });
-      return true;
+      return result.value;
     }
-    this.toast.error(`readers.errors.${result.errors[0]}`);
-    return false;
-  }
-
-  async healthCheck(reader: Reader): Promise<boolean> {
-    const result = await this.store.healthCheck(reader.id);
-    if (!result.ok) {
-      this.toast.error(`readers.errors.${result.errors[0]}`);
-      return false;
-    }
-    const { sample, reconnected } = result.value;
-    this.toast.success(reconnected ? 'readers.healthCheck.reconnected' : 'readers.healthCheck.ok', {
-      id: reader.id,
-      signal: sample.signalStrength,
-    });
-    return true;
+    this.toast.error(errorMessageKey(result.problem));
+    return null;
   }
 
   async register(): Promise<Reader | undefined> {

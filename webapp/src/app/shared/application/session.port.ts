@@ -12,11 +12,14 @@ export interface SessionUser {
 }
 
 /**
- * Puerto que IAM implementa para que `shared` (layout, guards genéricos) no dependa
+ * Puerto que IAM implementa para que `shared` (layout, interceptor HTTP, guards genéricos) no dependa
  * directamente de un bounded context.
  */
 export interface SessionPort {
   readonly user: Signal<SessionUser | null>;
+  /** JWT de la sesión (8 h, sin refresh), o null sin sesión. */
+  token(): string | null;
+  /** Cerrar sesión: borra el token y el usuario (la API no tiene endpoint de logout). */
   signOut(): void;
 }
 
