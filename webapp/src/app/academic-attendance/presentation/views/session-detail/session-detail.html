@@ -13,11 +13,15 @@
     </div>
   } @else if (detail(); as d) {
     <tp-page-header
-      [title]="(d.course?.name ?? d.session.title) + ' · ' + (d.schedule?.section ?? '')"
+      [title]="(d.course?.name ?? d.session.title) + (d.course?.section ? ' · ' + d.course!.section : '')"
       [subtitle]="(d.course?.subject ?? '') + ' · ' + (spaceById().get(d.session.spaceId)?.name ?? d.session.spaceId) + ' · ' + ((date(d.session.scheduledStart) | date: 'EEE d MMM' : 'UTC' : lang.locale()) ?? '') + ' · ' + d.session.timeRange()"
     >
       <tp-status-badge kind="session" [status]="d.session.status" />
+      <button mat-stroked-button type="button" [disabled]="busy()" (click)="confirmPending()">
+        <mat-icon>task_alt</mat-icon>{{ 'teacher.session.confirmPending' | translate }}
+      </button>
     </tp-page-header>
+    <p class="live"><span class="live-dot" aria-hidden="true"></span>{{ 'teacher.session.live' | translate }}</p>
 
     <article class="tp-card teacher">
       <span class="t-icon"><mat-icon>badge</mat-icon></span>
@@ -49,21 +53,22 @@
     </article>
 
     <div class="kpis">
-      <tp-kpi-card [label]="'status.attendance.PRESENT' | translate" [value]="d.counts.PRESENT" icon="check_circle" tone="success"
+      <tp-kpi-card [label]="'status.attendance.PRESENT' | translate" [value]="d.counts.present" icon="check_circle" tone="success"
         [caption]="'teacher.session.rate' | translate: { rate: attendanceRate() }" />
-      <tp-kpi-card [label]="'status.attendance.LATE' | translate" [value]="d.counts.LATE" icon="schedule" tone="warning" />
-      <tp-kpi-card [label]="'status.attendance.ABSENT' | translate" [value]="d.counts.ABSENT" icon="cancel" tone="error"
+      <tp-kpi-card [label]="'status.attendance.LATE' | translate" [value]="d.counts.late" icon="schedule" tone="warning" />
+      <tp-kpi-card [label]="'status.attendance.JUSTIFIED' | translate" [value]="d.counts.justified" icon="assignment_turned_in" tone="brand" />
+      <tp-kpi-card [label]="'status.attendance.ABSENT' | translate" [value]="d.counts.absent" icon="cancel" tone="error"
         [caption]="d.counts.unmarked ? ('teacher.session.unmarkedCount' | translate: { count: d.counts.unmarked }) : ''" />
-      <tp-kpi-card [label]="'status.attendance.PENDING' | translate" [value]="d.counts.PENDING" icon="hourglass_top" tone="brand"
+      <tp-kpi-card [label]="'status.attendance.PENDING' | translate" [value]="d.counts.pending" icon="hourglass_top" tone="brand"
         [caption]="'teacher.session.pendingCaption' | translate" />
     </div>
 
-    @if (!editable()) {
+    @if (notStarted()) {
       <p class="banner banner--info"><mat-icon>info</mat-icon>{{ 'teacher.session.notStarted' | translate }}</p>
-    } @else if (d.counts.PENDING > 0) {
+    } @else if (d.counts.pending > 0) {
       <div class="banner banner--warning">
         <mat-icon>hourglass_top</mat-icon>
-        <span>{{ 'teacher.session.pendingBanner' | translate: { count: d.counts.PENDING } }}</span>
+        <span>{{ 'teacher.session.pendingBanner' | translate: { count: d.counts.pending } }}</span>
         <button mat-flat-button type="button" [disabled]="busy()" (click)="confirmPending()">{{ 'teacher.session.confirmPending' | translate }}</button>
       </div>
     }
@@ -112,11 +117,16 @@
                     }
                   </td>
                   <td class="end">
-                    @if (editable()) {
+                    <span class="row-actions">
                       <button mat-stroked-button type="button" [disabled]="busy()" (click)="edit(r)">
                         <mat-icon>edit</mat-icon>{{ 'teacher.session.edit' | translate }}
                       </button>
-                    }
+                      @if (r.record?.status !== 'JUSTIFIED') {
+                        <button mat-button type="button" [disabled]="busy()" (click)="justify(r)">
+                          <mat-icon>assignment_turned_in</mat-icon>{{ 'teacher.session.justify' | translate }}
+                        </button>
+                      }
+                    </span>
                   </td>
                 </tr>
               }
@@ -125,9 +135,9 @@
         </div>
       }
     </article>
-  } @else {
+  } @else if (notFound(); as nf) {
     <div class="tp-card">
-      <tp-empty-state icon="event_busy" [title]="'teacher.session.notFoundTitle' | translate" [message]="'teacher.session.notFoundMessage' | translate">
+      <tp-empty-state icon="event_busy" [title]="'teacher.session.notFoundTitle' | translate" [message]="(nf === 'NOT_YOURS' ? 'errors.NOT_YOUR_SESSION' : 'teacher.session.notFoundMessage') | translate">
         <a mat-stroked-button routerLink="/teacher/sessions">{{ 'teacher.session.backToList' | translate }}</a>
       </tp-empty-state>
     </div>

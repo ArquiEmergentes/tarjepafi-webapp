@@ -15,18 +15,14 @@ import { Skeleton } from '../../../../shared/presentation/components/skeleton/sk
 import { StatusBadge } from '../../../../shared/presentation/components/status-badge/status-badge';
 import { ToastService } from '../../../../shared/presentation/services/toast.service';
 import { TeacherWorkspace } from '../../../application/teacher-workspace.service';
-import { Course } from '../../../domain/model/academic-catalog.entities';
-import { AttendanceRecord } from '../../../domain/model/attendance-record.entity';
-import { Session } from '../../../domain/model/session.entity';
-import { injectTeacherId } from '../../teacher-context';
+import { MyClassAttendance } from '../../../domain/model/class-session-views';
 
-interface Row {
-  record: AttendanceRecord;
-  session: Session;
-  course: Course | undefined;
-}
+type Row = MyClassAttendance;
 
-/** D3 · Mi asistencia docente (US17, US20, US22, US23): llegada, salida y duración de cada clase. */
+/**
+ * D3 · Mi asistencia docente (US17, US20, US22, US23): `GET /class-sessions/attendance/mine` con llegada,
+ * salida y duración que calcula el backend.
+ */
 @Component({
   selector: 'tp-my-attendance',
   imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, TranslatePipe, EmptyState, KpiCard, PageHeader, Skeleton, StatusBadge],
@@ -117,7 +113,6 @@ export class MyAttendancePage implements OnInit {
   private readonly spaces = inject(SpaceCatalog);
   private readonly toast = inject(ToastService);
   protected readonly lang = inject(LanguageService);
-  private readonly teacherId = injectTeacherId();
 
   protected readonly rows = signal<Row[]>([]);
   protected readonly loading = signal(true);
@@ -135,12 +130,10 @@ export class MyAttendancePage implements OnInit {
   }
 
   protected async load(): Promise<void> {
-    const teacherId = this.teacherId();
-    if (!teacherId) return;
     this.loading.set(true);
     this.failed.set(false);
     try {
-      const [rows] = await Promise.all([this.workspace.myClassAttendance(teacherId), firstValueFrom(this.spaces.load())]);
+      const [rows] = await Promise.all([this.workspace.myClassAttendance(), firstValueFrom(this.spaces.load())]);
       this.rows.set(rows);
     } catch {
       this.failed.set(true);

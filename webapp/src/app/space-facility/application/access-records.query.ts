@@ -1,18 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable } from 'rxjs';
+import { CursorPage } from '../../shared/infrastructure/cursor-page';
 import { AccessRecord } from '../domain/model/access-record.entity';
-import { AccessRecordsApiEndpoint } from '../infrastructure/facility-api-endpoints';
+import { AccessRecordFilters, AccessRecordsApiEndpoint } from '../infrastructure/facility-api-endpoints';
 
-/** Consulta de registros de acceso (A6), del más reciente al más antiguo. */
+/** Registros de acceso (A6) para polling por cursor: la primera página y luego solo lo nuevo. */
 @Injectable({ providedIn: 'root' })
 export class AccessRecordsQuery {
   private readonly api = inject(AccessRecordsApiEndpoint);
 
-  all(): Promise<AccessRecord[]> {
-    return firstValueFrom(this.api.getAll({ _sort: 'attemptedAt', _order: 'desc' }));
-  }
-
-  between(start: string, end: string): Promise<AccessRecord[]> {
-    return firstValueFrom(this.api.getAll({ attemptedAt_gte: start, attemptedAt_lte: end }));
+  page(after: string | null, filters: AccessRecordFilters = {}): Observable<CursorPage<AccessRecord>> {
+    return this.api.page(after, filters);
   }
 }

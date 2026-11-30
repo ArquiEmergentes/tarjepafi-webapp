@@ -665,7 +665,6 @@
   "accessRecords": {
     "title": "Access records",
     "subtitle": "Access attempts to the campus and spaces, with the decision and its reason.",
-    "refresh": "Refresh",
     "tableTitle": "Access taps",
     "tableSubtitle": "From newest to oldest.",
     "unknownHolder": "Unregistered card",
@@ -703,8 +702,12 @@
       "CARD_NOT_REGISTERED": "Card not registered",
       "CARD_INACTIVE": "Inactive card",
       "UNAUTHORIZED_ROLE": "No permission for the space",
-      "SPACE_IN_MAINTENANCE": "Space under maintenance"
-    }
+      "SPACE_IN_MAINTENANCE": "Space under maintenance",
+      "NO_RESERVATION": "No reservation",
+      "RESERVATION_NOT_STARTED": "Reservation not started yet",
+      "RESERVATION_EXPIRED": "Reservation expired (10 min passed)"
+    },
+    "live": "Live updates (every 2 s)"
   },
   "teacher": {
     "sessions": {
@@ -733,7 +736,6 @@
       "startsIn": "Starts in {{n}} min",
       "open": "Check-in open",
       "inProgress": "In progress",
-      "closing": "Closing soon",
       "finished": "Finished"
     },
     "session": {
@@ -765,7 +767,9 @@
       "edit": "Edit",
       "notFoundTitle": "We couldn't find this session",
       "notFoundMessage": "It may not exist or it may not be one of your classes.",
-      "backToList": "Back to my sessions"
+      "backToList": "Back to my sessions",
+      "justify": "Justify",
+      "live": "Updates live with the readers marks."
     },
     "sources": {
       "NFC": "NFC reader",
@@ -782,11 +786,7 @@
       "done": "{{name}}'s attendance updated."
     },
     "errors": {
-      "NOT_YOUR_SESSION": "You can only edit attendance for your own sessions.",
-      "SESSION_NOT_STARTED": "The session hasn't started yet. You'll be able to edit it once it's in progress or finished.",
-      "REASON_REQUIRED": "Enter a reason of up to 255 characters.",
-      "NOTHING_TO_CONFIRM": "There are no pending attendances to confirm.",
-      "SAVE_FAILED": "We couldn't save your changes. Check that the API is running and try again."
+      "REASON_REQUIRED": "Enter a reason of up to 255 characters."
     },
     "myAttendance": {
       "title": "My teaching attendance",
@@ -812,6 +812,12 @@
       "upcoming": "Upcoming",
       "emptyTitle": "You have no recorded meetings",
       "emptyMessage": "When you're invited to a meeting or training it will appear here."
+    },
+    "justify": {
+      "title": "Justify attendance",
+      "hint": "The mark will be Justified. Enter the reason, for example the certificate presented.",
+      "save": "Justify",
+      "done": "Attendance of {{name}} justified."
     }
   },
   "status": {

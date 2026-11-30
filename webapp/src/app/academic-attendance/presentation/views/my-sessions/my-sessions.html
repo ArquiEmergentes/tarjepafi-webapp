@@ -1,5 +1,5 @@
 <section class="tp-page">
-  <tp-page-header [title]="'teacher.sessions.title' | translate" [subtitle]="(date(day() + 'T00:00:00') | date: 'fullDate' : 'UTC' : lang.locale()) ?? ''">
+  <tp-page-header [title]="'teacher.sessions.title' | translate" [subtitle]="day() ? ((date(day() + 'T00:00:00') | date: 'fullDate' : 'UTC' : lang.locale()) ?? '') : ''">
     <div class="day-nav">
       <button mat-icon-button type="button" (click)="shiftDay(-1)" [attr.aria-label]="'teacher.sessions.previousDay' | translate"><mat-icon>chevron_left</mat-icon></button>
       <button mat-stroked-button type="button" [disabled]="isToday()" (click)="today()">{{ 'teacher.sessions.today' | translate }}</button>
@@ -22,7 +22,7 @@
         <div class="next-main">
           <span class="eyebrow">{{ 'teacher.sessions.next' | translate }}</span>
           <h2>{{ n.course?.name ?? n.session.title }}</h2>
-          <p class="tp-muted">{{ n.course?.subject }} · {{ 'teacher.sessions.section' | translate }} {{ n.schedule?.section }}</p>
+          <p class="tp-muted">{{ n.course?.subject }} · {{ 'teacher.sessions.section' | translate }} {{ n.course?.section }}</p>
           <div class="facts">
             <span><mat-icon>schedule</mat-icon>{{ n.session.timeRange() }}</span>
             <span><mat-icon>meeting_room</mat-icon>{{ spaceById().get(n.session.spaceId)?.name ?? n.session.spaceId }}</span>
@@ -63,15 +63,15 @@
               @for (s of sessions(); track s.session.id) {
                 <tr>
                   <td>
-                    <span class="stack"><strong>{{ s.course?.name ?? s.session.title }}</strong><small>{{ s.course?.subject }} · {{ s.schedule?.section }}</small></span>
+                    <span class="stack"><strong>{{ s.course?.name ?? s.session.title }}</strong><small>{{ s.course?.subject }} · {{ s.course?.section }}</small></span>
                   </td>
                   <td>{{ spaceById().get(s.session.spaceId)?.name ?? s.session.spaceId }}</td>
                   <td class="nowrap">{{ s.session.timeRange() }}</td>
                   <td>
                     <span class="counts">
                       <span [matTooltip]="'status.attendance.PRESENT' | translate">{{ attended(s) }}/{{ s.counts.total }}</span>
-                      @if (s.counts.PENDING) {
-                        <small class="pending">{{ 'teacher.sessions.pending' | translate: { count: s.counts.PENDING } }}</small>
+                      @if (s.counts.pending) {
+                        <small class="pending">{{ 'teacher.sessions.pending' | translate: { count: s.counts.pending } }}</small>
                       }
                     </span>
                   </td>

@@ -1,6 +1,6 @@
 <section class="tp-page">
   <tp-page-header [title]="'accessRecords.title' | translate" [subtitle]="'accessRecords.subtitle' | translate">
-    <button mat-stroked-button type="button" (click)="load()"><mat-icon>refresh</mat-icon>{{ 'accessRecords.refresh' | translate }}</button>
+    <span class="live"><span class="live-dot" aria-hidden="true"></span>{{ 'accessRecords.live' | translate }}</span>
   </tp-page-header>
 
   @if (loading()) {

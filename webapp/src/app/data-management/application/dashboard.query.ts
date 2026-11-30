@@ -1,16 +1,25 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AttendanceOverview, DayAttendance } from '../../academic-attendance/application/attendance-overview.service';
 import { CredentialsStore } from '../../credentials/application/credentials.store';
 import { CredentialStatus } from '../../credentials/domain/model/credential.entity';
 import { ReadersStore } from '../../iot-monitoring/application/readers.store';
 import { TapEventsQuery } from '../../iot-monitoring/application/tap-events.query';
 import { CardTapEvent } from '../../iot-monitoring/domain/model/card-tap-event.entity';
 import { Reader, ReaderStatus } from '../../iot-monitoring/domain/model/reader.entity';
-import { AccessRecordsQuery } from '../../space-facility/application/access-records.query';
 import { SpaceCatalog } from '../../space-facility/application/space-catalog.service';
 import { SimulatedClock } from '../../shared/application/simulated-clock.service';
 import { LocalDateTime } from '../../shared/domain/date-time';
+import { DashboardApi } from '../infrastructure/dashboard-api';
+
+/** Asistencia del día según `GET /dashboard` (se completa en la fase 5). */
+export interface DayAttendance {
+  rate: number | null;
+  attended: number;
+  absent: number;
+  pending: number;
+  /** La API no da el desglose por sesión. */
+  sessions: { sessionId: string; title: string; timeRange: string; spaceId: string; status: string; attended: number; absent: number; pending: number; enrolled: number }[];
+}
 
 export interface DashboardSnapshot {
   date: string;
@@ -33,11 +42,10 @@ const RECENT_SIZE = 8;
 @Injectable({ providedIn: 'root' })
 export class DashboardQuery {
   private readonly clock = inject(SimulatedClock);
-  private readonly attendance = inject(AttendanceOverview);
+  private readonly dashboardApi = inject(DashboardApi);
   private readonly credentials = inject(CredentialsStore);
   private readonly readers = inject(ReadersStore);
   private readonly taps = inject(TapEventsQuery);
-  private readonly access = inject(AccessRecordsQuery);
   private readonly spaces = inject(SpaceCatalog);
 
   async snapshot(): Promise<DashboardSnapshot> {
@@ -45,9 +53,8 @@ export class DashboardQuery {
     const date = this.clock.today();
     const dayStart = `${date}T00:00:00`;
 
-    const [attendance, access, taps] = await Promise.all([
-      this.attendance.day(date),
-      this.access.between(dayStart, now),
+    const [day, taps] = await Promise.all([
+      firstValueFrom(this.dashboardApi.day(date || null)),
       this.taps.between(dayStart, now),
       this.readers.load(),
       this.credentials.load(),
@@ -65,12 +72,17 @@ export class DashboardQuery {
       tapsByHour.push({ hour, count: byHour.get(hour) ?? 0 });
     }
 
-    const granted = access.filter((a) => a.isGranted()).length;
     return {
       date,
       now,
-      attendance,
-      access: { granted, denied: access.length - granted },
+      attendance: {
+        rate: day.attendance.rate,
+        attended: (day.attendance.byStatus['PRESENT'] ?? 0) + (day.attendance.byStatus['LATE'] ?? 0),
+        absent: day.attendance.byStatus['ABSENT'] ?? 0,
+        pending: day.attendance.byStatus['PENDING'] ?? 0,
+        sessions: [],
+      } satisfies DayAttendance,
+      access: day.access,
       readers: {
         byStatus: this.readers.countByStatus(),
         total: this.readers.readers().length,

@@ -665,7 +665,6 @@
   "accessRecords": {
     "title": "Registros de acceso",
     "subtitle": "Intentos de acceso al campus y a espacios, con la decisión y su motivo.",
-    "refresh": "Actualizar",
     "tableTitle": "Lecturas de acceso",
     "tableSubtitle": "Del más reciente al más antiguo.",
     "unknownHolder": "Tarjeta no registrada",
@@ -703,8 +702,12 @@
       "CARD_NOT_REGISTERED": "Tarjeta no registrada",
       "CARD_INACTIVE": "Tarjeta inactiva",
       "UNAUTHORIZED_ROLE": "Sin permiso para el espacio",
-      "SPACE_IN_MAINTENANCE": "Espacio en mantenimiento"
-    }
+      "SPACE_IN_MAINTENANCE": "Espacio en mantenimiento",
+      "NO_RESERVATION": "Sin reserva",
+      "RESERVATION_NOT_STARTED": "La reserva aún no empieza",
+      "RESERVATION_EXPIRED": "Reserva vencida (pasaron 10 min)"
+    },
+    "live": "Actualización en vivo (cada 2 s)"
   },
   "teacher": {
     "sessions": {
@@ -733,7 +736,6 @@
       "startsIn": "Empieza en {{n}} min",
       "open": "Marcación abierta",
       "inProgress": "En curso",
-      "closing": "Por cerrar",
       "finished": "Finalizada"
     },
     "session": {
@@ -765,7 +767,9 @@
       "edit": "Editar",
       "notFoundTitle": "No encontramos esta sesión",
       "notFoundMessage": "Puede que no exista o que no sea una de tus clases.",
-      "backToList": "Volver a mis sesiones"
+      "backToList": "Volver a mis sesiones",
+      "justify": "Justificar",
+      "live": "Se actualiza en vivo con las marcas de los lectores."
     },
     "sources": {
       "NFC": "Lector NFC",
@@ -782,11 +786,7 @@
       "done": "Asistencia de {{name}} actualizada."
     },
     "errors": {
-      "NOT_YOUR_SESSION": "Solo puedes editar la asistencia de tus propias sesiones.",
-      "SESSION_NOT_STARTED": "La sesión aún no inicia. Podrás editarla cuando esté en curso o finalizada.",
-      "REASON_REQUIRED": "Ingresa un motivo de hasta 255 caracteres.",
-      "NOTHING_TO_CONFIRM": "No hay asistencias pendientes por confirmar.",
-      "SAVE_FAILED": "No pudimos guardar los cambios. Verifica que la API esté en ejecución e inténtalo de nuevo."
+      "REASON_REQUIRED": "Ingresa un motivo de hasta 255 caracteres."
     },
     "myAttendance": {
       "title": "Mi asistencia docente",
@@ -812,6 +812,12 @@
       "upcoming": "Próxima",
       "emptyTitle": "No tienes reuniones registradas",
       "emptyMessage": "Cuando te convoquen a una reunión o capacitación aparecerá aquí."
+    },
+    "justify": {
+      "title": "Justificar asistencia",
+      "hint": "La marca quedará como Justificado. Indica el motivo, por ejemplo el certificado presentado.",
+      "save": "Justificar",
+      "done": "Asistencia de {{name}} justificada."
     }
   },
   "status": {
