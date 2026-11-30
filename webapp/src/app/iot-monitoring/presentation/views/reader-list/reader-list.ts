@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +9,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SpaceCatalog } from '../../../../space-facility/application/space-catalog.service';
+import { POLL_INTERVALS, PollingService } from '../../../../shared/application/polling.service';
 import { SimulatedClock } from '../../../../shared/application/simulated-clock.service';
 import { elapsedSince } from '../../../../shared/domain/date-time';
 import { EmptyState } from '../../../../shared/presentation/components/empty-state/empty-state';
@@ -24,7 +25,10 @@ import { ReaderActions } from '../../reader-actions.service';
 
 const PAGE_SIZE = 10;
 
-/** A4 · Lectores IoT: lista con contadores por estado, filtros y alta de lectores. */
+/**
+ * A4 · Lectores IoT: `GET /iot/readers` e incidencias, con polling cada 5 s. El estado de cada lector
+ * (incluido OFFLINE) lo decide el backend.
+ */
 @Component({
   selector: 'tp-reader-list',
   imports: [
@@ -41,6 +45,8 @@ export class ReaderListPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly clock = inject(SimulatedClock);
   private readonly router = inject(Router);
+  private readonly polling = inject(PollingService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly statuses = READER_STATUSES;
   protected readonly types = DEVICE_TYPES;
@@ -88,15 +94,15 @@ export class ReaderListPage implements OnInit {
       this.spaceId();
       this.page.set(0);
     });
-    // Al mover la hora simulada se vuelve a evaluar la conectividad (lectores sin heartbeat → OFFLINE).
-    effect(() => {
-      this.clock.now();
-      if (untracked(() => this.store.loaded())) void this.store.evaluateConnectivity();
-    });
   }
 
   ngOnInit(): void {
-    void this.reload();
+    void this.reload().then(() => {
+      // Estado en vivo: los lectores reales (Wokwi) cambian de estado por su cuenta.
+      this.polling
+        .every(() => this.store.snapshot(), { intervalMs: POLL_INTERVALS.readers, destroyRef: this.destroyRef, immediate: false })
+        .subscribe((data) => this.store.apply(data));
+    });
   }
 
   protected async reload(): Promise<void> {
@@ -123,12 +129,13 @@ export class ReaderListPage implements OnInit {
     return s ? `${s.name} · ${s.building}` : r.spaceId;
   }
 
+  /** Tiempo desde la última comunicación, medido con la hora del campus. */
   protected lastSeen(r: Reader) {
-    return r.lastSeenAt ? elapsedSince(this.clock.now(), r.lastSeenAt) : null;
+    return r.lastSeenAt && this.clock.ready() ? elapsedSince(this.clock.now(), r.lastSeenAt) : null;
   }
 
   protected isStale(r: Reader): boolean {
-    return r.status === 'OFFLINE' || (r.isMonitored() && r.hasLostConnection(this.clock.now()));
+    return r.status === 'OFFLINE';
   }
 
   protected icon(action: ReaderAction): string {

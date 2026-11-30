@@ -1,42 +1,42 @@
-import { TapOutcome } from '../../shared/application/tap-result';
-import { BaseResource } from '../../shared/infrastructure/base-api-endpoint';
-import { TapSource } from '../domain/model/card-tap-event.entity';
-import { IncidentType } from '../domain/model/incident.entity';
-import { DeviceType, ReaderStatus } from '../domain/model/reader.entity';
+import { CardTapEventProps } from '../domain/model/card-tap-event.entity';
+import { IncidentProps } from '../domain/model/incident.entity';
+import { DeviceType, ReaderAction } from '../domain/model/reader.entity';
 import { ReaderConfiguration } from '../domain/model/reader-configuration';
+import { TelemetrySampleProps } from '../domain/model/telemetry-sample.entity';
 
-export interface ReaderResource extends BaseResource {
+/** `Reader` de `/iot/readers`. */
+export interface ReaderResource {
+  id: string;
   name: string;
   deviceType: DeviceType;
   spaceId: string;
-  status: ReaderStatus;
+  status: string;
   configuration: ReaderConfiguration;
   registeredAt: string;
   lastSeenAt: string | null;
+  availableActions: ReaderAction[] | null;
 }
 
-export interface TelemetryResource extends BaseResource {
-  readerId: string;
-  capturedAt: string;
-  signalStrength: number;
-  uptime: number;
-  firmwareVersion: string;
-  status: ReaderStatus;
+export type TelemetryResource = TelemetrySampleProps;
+
+/** `TapEvent` de `/iot/tap-events`. */
+export type CardTapEventResource = Omit<CardTapEventProps, 'buffered' | 'cursor'> & { cursor: string | number; buffered?: boolean };
+
+export type IncidentResource = IncidentProps;
+
+/** `GET /iot/readers/{id}`. */
+export interface ReaderDetailResource {
+  reader: ReaderResource;
+  telemetry: TelemetryResource[];
+  incidents: IncidentResource[];
+  recentTaps: CardTapEventResource[];
 }
 
-export interface CardTapEventResource extends BaseResource {
-  readerId: string;
-  cardUid: string;
-  tappedAt: string;
-  outcome: TapOutcome;
-  displayMessage: string;
-  source: TapSource;
-}
-
-export interface IncidentResource extends BaseResource {
-  readerId: string;
-  type: IncidentType;
-  detectedAt: string;
-  description: string;
-  resolvedAt: string | null;
+/** Cuerpo de `POST /iot/readers`. */
+export interface RegisterReaderBody {
+  id: string;
+  name: string;
+  deviceType: DeviceType | null;
+  spaceId: string | null;
+  configuration: Partial<ReaderConfiguration>;
 }

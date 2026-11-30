@@ -378,21 +378,14 @@
       "ID_TAKEN": "Ya existe un lector con ese ID",
       "NAME_REQUIRED": "Ingresa el nombre del lector.",
       "TYPE_REQUIRED": "Selecciona el tipo de dispositivo.",
-      "SPACE_REQUIRED": "Selecciona la ubicación del lector.",
-      "NOT_ALLOWED": "Esta acción no está disponible para el estado actual del lector.",
-      "SAVE_FAILED": "No pudimos guardar los cambios. Verifica que la API esté en ejecución e inténtalo de nuevo."
-    },
-    "healthCheck": {
-      "run": "Ejecutar health check",
-      "ok": "{{id}} respondió correctamente · señal {{signal}} dBm.",
-      "reconnected": "{{id}} volvió a conectarse · señal {{signal}} dBm. Se cerró la incidencia de desconexión."
+      "SPACE_REQUIRED": "Selecciona la ubicación del lector."
     },
     "config": {
       "readerMode": "Modo de operación",
       "firmwareVersion": "Versión de firmware",
       "communicationInterval": "Intervalo de comunicación",
       "heartbeatInterval": "Intervalo de heartbeat",
-      "rules": "Los intervalos deben ser mayores que 0, el heartbeat mayor o igual que la comunicación y el firmware con formato x.y.z. Si la configuración no es válida, se conserva la anterior.",
+      "rules": "Los intervalos deben ser mayores que 0, el heartbeat mayor o igual que la comunicación y el firmware con formato x.y.z. El servidor valida la configuración; si no es válida, conserva la anterior.",
       "offlineAfter": "El lector se marcará Sin conexión si no envía heartbeat en {{n}} intervalos ({{seconds}} s).",
       "reset": "Descartar cambios",
       "save": "Guardar configuración",
@@ -415,7 +408,8 @@
       "openIncidents": "Incidencias abiertas",
       "notFoundTitle": "No encontramos este lector",
       "notFoundMessage": "Puede que el enlace sea incorrecto o que el lector ya no exista.",
-      "backToList": "Volver a lectores"
+      "backToList": "Volver a lectores",
+      "recentTaps": "Últimas lecturas"
     },
     "signal": {
       "weak": "Señal débil",
@@ -452,6 +446,10 @@
       "offlineTitle": "{{id}} sin conexión",
       "incidentsTitle": "{{count}} incidencias abiertas en lectores",
       "incidentsDetail": "Revisa los lectores degradados o en mantenimiento."
+    },
+    "recentTaps": {
+      "emptyTitle": "Sin lecturas recientes",
+      "emptyMessage": "Las últimas 20 lecturas de este lector aparecerán aquí."
     }
   },
   "dashboard": {
@@ -610,60 +608,58 @@
   },
   "simulator": {
     "title": "Simulador de lector NFC",
-    "subtitle": "Elige un lector y una tarjeta, ajusta la hora simulada y pulsa \"Pasar tarjeta\".",
+    "subtitle": "Pasa una tarjeta en cualquier lector: el servidor aplica las reglas y responde como el lector real. Las lecturas de Wokwi aparecen aquí en vivo.",
     "clock": {
-      "title": "Hora simulada",
-      "hint": "Todas las reglas de horario usan esta hora. Al adelantarla, los lectores sanos envían su heartbeat y se cierran las sesiones vencidas.",
+      "title": "Hora del campus",
+      "hint": "La hora la da el servidor y todas las reglas de horario la usan. Solo el administrador puede moverla.",
       "label": "Fecha y hora",
       "apply": "Aplicar",
       "reset": "Restablecer",
-      "moved": "Hora simulada: {{time}}"
+      "moved": "Hora del campus: {{time}}"
     },
     "tap": {
       "title": "Lectura",
       "reader": "Lector",
       "card": "Tarjeta",
       "cardPlaceholder": "Busca por nombre, código o UID",
-      "cardHint": "También puedes escribir un UID que no esté registrado, por ejemplo 04:FF:12:AB:90.",
+      "cardHint": "También puedes escribir un UID que no esté registrado, por ejemplo AA:BB:CC:DD.",
       "unknownCard": "UID no registrado: el lector responderá \"Tarjeta no registrada\".",
       "submit": "Pasar tarjeta"
     },
-    "presets": {
-      "title": "Escenarios rápidos",
-      "studentClass": "Estudiante en A-301",
-      "teacherClass": "Docente en A-301",
-      "studentRestricted": "Estudiante en Sala de Servidores",
-      "staffExit": "Trabajador en salida",
-      "unknownCard": "Tarjeta no registrada"
-    },
     "screen": {
-      "idle": "Acerca tu tarjeta al lector"
-    },
-    "duplicateNote": "El evento {{id}} ya fue procesado",
-    "replayed": "Se reenvió el evento {{id}}.",
-    "connectivity": {
-      "title": "Conectividad de lectores",
-      "hint": "Activa una falla para que el lector deje de enviar heartbeats. Al adelantar la hora más de 3 intervalos, pasará a Sin conexión.",
-      "failure": "Falla",
-      "toggle": "Simular falla de conexión",
-      "failureOn": "{{id}} dejó de enviar heartbeats.",
-      "failureOff": "{{id}} vuelve a enviar heartbeats. Ejecuta un health check si está sin conexión."
+      "idle": "Acerca tu tarjeta al lector",
+      "pending": "Procesando…"
     },
     "history": {
-      "title": "Historial de lecturas",
-      "subtitle": "Últimas lecturas registradas (cardTapEvents).",
+      "title": "Lecturas en vivo",
+      "subtitle": "Todas las lecturas del campus, del simulador y de los lectores reales (Wokwi). Se actualiza cada 2 s.",
       "time": "Hora",
       "card": "Titular / UID",
       "outcome": "Resultado",
       "message": "Mensaje del lector",
-      "replay": "Reenviar evento (prueba de idempotencia)",
       "unknownHolder": "Sin titular",
       "emptyTitle": "Aún no hay lecturas",
-      "emptyMessage": "Pasa una tarjeta para ver aquí el resultado."
+      "emptyMessage": "Pasa una tarjeta para ver aquí el resultado.",
+      "buffered": "Guardada sin conexión",
+      "bufferedHint": "El lector la guardó sin conexión y la envió después; la hora es la original.",
+      "source": "Origen",
+      "uid": "UID"
     },
-    "errors": {
-      "uid": "Ingresa un UID válido, por ejemplo 04:A2:7F:91:3C.",
-      "tapFailed": "No pudimos procesar la lectura. Verifica que la API esté en ejecución e inténtalo de nuevo."
+    "demoCards": {
+      "title": "Tarjetas de la demo",
+      "student": "Estudiante",
+      "teacher": "Docente",
+      "staff": "Trabajador",
+      "blocked": "Bloqueada",
+      "unregistered": "No registrada"
+    },
+    "demoReaders": {
+      "title": "Lectores de la demo",
+      "hint": "Estado en vivo (cada 5 s). Pulsa un lector para elegirlo. Si está Sin conexión, espera su siguiente heartbeat antes de pasar una tarjeta."
+    },
+    "sources": {
+      "READER": "Lector (Wokwi)",
+      "SIMULATOR": "Simulador"
     }
   },
   "accessRecords": {

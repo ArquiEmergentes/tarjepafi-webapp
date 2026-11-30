@@ -10,16 +10,17 @@ export type IncidentType =
 export interface IncidentProps {
   id: string;
   readerId: string;
-  type: IncidentType;
+  type: IncidentType | string;
   detectedAt: LocalDateTime;
   description: string;
   resolvedAt: LocalDateTime | null;
 }
 
+/** Incidencia de un lector. La abre el backend; el administrador la marca como resuelta. */
 export class Incident {
   readonly id: string;
   readonly readerId: string;
-  readonly type: IncidentType;
+  readonly type: IncidentType | string;
   readonly detectedAt: LocalDateTime;
   readonly description: string;
   readonly resolvedAt: LocalDateTime | null;
@@ -35,13 +36,5 @@ export class Incident {
 
   isOpen(): boolean {
     return this.resolvedAt === null;
-  }
-
-  resolve(at: LocalDateTime): Incident {
-    return new Incident({ ...this.toProps(), resolvedAt: at });
-  }
-
-  toProps(): IncidentProps {
-    return { ...this };
   }
 }

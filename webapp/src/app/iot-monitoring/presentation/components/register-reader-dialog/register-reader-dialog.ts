@@ -10,7 +10,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SpaceCatalog } from '../../../../space-facility/application/space-catalog.service';
 import { FieldError } from '../../../../shared/presentation/components/field-error/field-error';
-import { ReaderError, ReadersStore } from '../../../application/readers.store';
+import { errorMessageKey } from '../../../../shared/infrastructure/api-error';
+import { ReadersStore } from '../../../application/readers.store';
+import { ReaderFieldError, readerFieldErrors } from '../../reader-errors';
 import { DEVICE_TYPES, DeviceType, Reader } from '../../../domain/model/reader.entity';
 import {
   ReaderConfigurationDraft,
@@ -18,7 +20,10 @@ import {
   fromDraft,
 } from '../reader-configuration-fields/reader-configuration-fields';
 
-/** Alta de lector (regla 6.C · registro). */
+/**
+ * Alta de lector (`POST /iot/readers`). El formato del ID, los campos obligatorios y la configuración los valida
+ * el backend; sus errores se muestran bajo cada campo.
+ */
 @Component({
   selector: 'tp-register-reader-dialog',
   imports: [
@@ -34,8 +39,8 @@ import {
       </div>
     </div>
     <mat-dialog-content>
-      @if (errorMessages()['SAVE_FAILED']; as e) {
-        <p class="banner" role="alert"><mat-icon>error</mat-icon>{{ e }}</p>
+      @if (banner(); as key) {
+        <p class="banner" role="alert"><mat-icon>error</mat-icon>{{ key | translate }}</p>
       }
       <div class="grid">
         <div>
@@ -123,11 +128,13 @@ export class RegisterReaderDialog {
     heartbeatInterval: 60,
     firmwareVersion: '2.4.1',
   });
-  protected readonly errors = signal<ReaderError[]>([]);
+  protected readonly errors = signal<ReaderFieldError[]>([]);
+  /** Error que no corresponde a un campo (clave i18n). */
+  protected readonly banner = signal<string | null>(null);
   protected readonly busy = signal(false);
 
   protected readonly errorMessages = computed(() => {
-    const result: Partial<Record<ReaderError, string>> = {};
+    const result: Partial<Record<ReaderFieldError, string>> = {};
     for (const e of this.errors()) result[e] = this.translate.instant(`readers.errors.${e}`);
     return result;
   });
@@ -146,6 +153,7 @@ export class RegisterReaderDialog {
 
   protected async submit(): Promise<void> {
     this.busy.set(true);
+    this.banner.set(null);
     const result = await this.store.register({
       id: this.id(),
       name: this.name(),
@@ -154,7 +162,12 @@ export class RegisterReaderDialog {
       configuration: fromDraft(this.config()),
     });
     this.busy.set(false);
-    if (result.ok) this.ref.close(result.value);
-    else this.errors.set(result.errors);
+    if (result.ok) {
+      this.ref.close(result.value);
+      return;
+    }
+    const fieldErrors = readerFieldErrors(result.problem);
+    this.errors.set(fieldErrors);
+    this.banner.set(fieldErrors.length ? null : errorMessageKey(result.problem));
   }
 }

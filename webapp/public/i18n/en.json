@@ -378,21 +378,14 @@
       "ID_TAKEN": "A reader with that ID already exists",
       "NAME_REQUIRED": "Enter the reader name.",
       "TYPE_REQUIRED": "Select the device type.",
-      "SPACE_REQUIRED": "Select the reader location.",
-      "NOT_ALLOWED": "This action isn't available for the reader's current status.",
-      "SAVE_FAILED": "We couldn't save your changes. Check that the API is running and try again."
-    },
-    "healthCheck": {
-      "run": "Run health check",
-      "ok": "{{id}} responded correctly · signal {{signal}} dBm.",
-      "reconnected": "{{id}} is connected again · signal {{signal}} dBm. The disconnection incident was closed."
+      "SPACE_REQUIRED": "Select the reader location."
     },
     "config": {
       "readerMode": "Operating mode",
       "firmwareVersion": "Firmware version",
       "communicationInterval": "Communication interval",
       "heartbeatInterval": "Heartbeat interval",
-      "rules": "Intervals must be greater than 0, the heartbeat greater than or equal to the communication interval and the firmware in x.y.z format. If the configuration is invalid, the previous one is kept.",
+      "rules": "Intervals must be greater than 0, the heartbeat greater than or equal to the communication interval and the firmware like x.y.z. The server validates the configuration; if it is not valid, it keeps the previous one.",
       "offlineAfter": "The reader will be marked Offline if it sends no heartbeat for {{n}} intervals ({{seconds}} s).",
       "reset": "Discard changes",
       "save": "Save configuration",
@@ -415,7 +408,8 @@
       "openIncidents": "Open incidents",
       "notFoundTitle": "We couldn't find this reader",
       "notFoundMessage": "The link may be wrong or the reader may no longer exist.",
-      "backToList": "Back to readers"
+      "backToList": "Back to readers",
+      "recentTaps": "Recent taps"
     },
     "signal": {
       "weak": "Weak signal",
@@ -452,6 +446,10 @@
       "offlineTitle": "{{id}} offline",
       "incidentsTitle": "{{count}} open reader incidents",
       "incidentsDetail": "Check degraded readers or readers under maintenance."
+    },
+    "recentTaps": {
+      "emptyTitle": "No recent taps",
+      "emptyMessage": "The last 20 taps of this reader will show up here."
     }
   },
   "dashboard": {
@@ -610,60 +608,58 @@
   },
   "simulator": {
     "title": "NFC reader simulator",
-    "subtitle": "Choose a reader and a card, adjust the simulated time and press \"Tap card\".",
+    "subtitle": "Tap a card on any reader: the server applies the rules and answers like the real reader. Wokwi taps show up here live.",
     "clock": {
-      "title": "Simulated time",
-      "hint": "Every time-based rule uses this time. When you move it forward, healthy readers send their heartbeat and overdue sessions are closed.",
+      "title": "Campus time",
+      "hint": "The server owns the time and every schedule rule uses it. Only the administrator can move it.",
       "label": "Date and time",
       "apply": "Apply",
       "reset": "Reset",
-      "moved": "Simulated time: {{time}}"
+      "moved": "Campus time: {{time}}"
     },
     "tap": {
       "title": "Card tap",
       "reader": "Reader",
       "card": "Card",
       "cardPlaceholder": "Search by name, code or UID",
-      "cardHint": "You can also type an unregistered UID, for example 04:FF:12:AB:90.",
+      "cardHint": "You can also type a UID that is not registered, for example AA:BB:CC:DD.",
       "unknownCard": "Unregistered UID: the reader will reply \"Card not registered\".",
       "submit": "Tap card"
     },
-    "presets": {
-      "title": "Quick scenarios",
-      "studentClass": "Student in A-301",
-      "teacherClass": "Teacher in A-301",
-      "studentRestricted": "Student in Server Room",
-      "staffExit": "Staff at exit",
-      "unknownCard": "Unregistered card"
-    },
     "screen": {
-      "idle": "Hold your card near the reader"
-    },
-    "duplicateNote": "Event {{id}} was already processed",
-    "replayed": "Event {{id}} was resent.",
-    "connectivity": {
-      "title": "Reader connectivity",
-      "hint": "Turn on a failure so the reader stops sending heartbeats. If you move the time more than 3 intervals forward, it will go Offline.",
-      "failure": "Failure",
-      "toggle": "Simulate connection failure",
-      "failureOn": "{{id}} stopped sending heartbeats.",
-      "failureOff": "{{id}} sends heartbeats again. Run a health check if it's offline."
+      "idle": "Hold your card near the reader",
+      "pending": "Processing…"
     },
     "history": {
-      "title": "Tap history",
-      "subtitle": "Latest recorded taps (cardTapEvents).",
+      "title": "Live taps",
+      "subtitle": "Every tap on campus, from the simulator and from the real readers (Wokwi). Refreshes every 2 s.",
       "time": "Time",
       "card": "Holder / UID",
       "outcome": "Outcome",
       "message": "Reader message",
-      "replay": "Resend event (idempotency test)",
       "unknownHolder": "No holder",
       "emptyTitle": "No taps yet",
-      "emptyMessage": "Tap a card to see the result here."
+      "emptyMessage": "Tap a card to see the result here.",
+      "buffered": "Stored offline",
+      "bufferedHint": "The reader stored it while offline and sent it later; the time is the original one.",
+      "source": "Source",
+      "uid": "UID"
     },
-    "errors": {
-      "uid": "Enter a valid UID, for example 04:A2:7F:91:3C.",
-      "tapFailed": "We couldn't process the tap. Check that the API is running and try again."
+    "demoCards": {
+      "title": "Demo cards",
+      "student": "Student",
+      "teacher": "Teacher",
+      "staff": "Staff",
+      "blocked": "Blocked",
+      "unregistered": "Not registered"
+    },
+    "demoReaders": {
+      "title": "Demo readers",
+      "hint": "Live status (every 5 s). Click a reader to select it. If it is Offline, wait for its next heartbeat before tapping a card."
+    },
+    "sources": {
+      "READER": "Reader (Wokwi)",
+      "SIMULATOR": "Simulator"
     }
   },
   "accessRecords": {

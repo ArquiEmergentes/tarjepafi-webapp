@@ -1,65 +1,86 @@
-import { Reader, ReaderProps } from './reader.entity';
-import { validateConfiguration } from './reader-configuration';
+import { HttpErrorResponse } from '@angular/common/http';
+import { toApiProblem } from '../../../shared/infrastructure/api-error';
+import { CardTapEventAssembler, ReaderAssembler } from '../../infrastructure/iot.assemblers';
+import { CardTapEventResource, ReaderResource } from '../../infrastructure/iot.resources';
+import { readerFieldErrors } from '../../presentation/reader-errors';
 
-const reader = (over: Partial<ReaderProps> = {}): Reader =>
-  new Reader({
-    id: 'RDR-A-301', name: 'Lector Aula A-301', deviceType: 'CLASSROOM_READER', spaceId: 'sp-a301', status: 'ACTIVE',
-    configuration: { readerMode: 'ATTENDANCE', communicationInterval: 30, heartbeatInterval: 60, firmwareVersion: '2.4.1' },
-    registeredAt: '2026-08-10T09:00:00', lastSeenAt: '2026-10-07T09:49:30', ...over,
+const readerResource = (over: Partial<ReaderResource> = {}): ReaderResource => ({
+  id: 'RDR-A-301', name: 'Lector Aula A-301', deviceType: 'CLASSROOM_READER', spaceId: 'sp-a301', status: 'ACTIVE',
+  configuration: { readerMode: 'ATTENDANCE', communicationInterval: 30, heartbeatInterval: 60, firmwareVersion: '2.4.1' },
+  registeredAt: '2026-08-10T09:00:00', lastSeenAt: '2026-10-07T09:49:30', availableActions: ['DEACTIVATE', 'START_MAINTENANCE'],
+  ...over,
+});
+
+const tapResource = (over: Partial<CardTapEventResource> = {}): CardTapEventResource => ({
+  id: 'evt-1', cursor: 246, readerId: 'RDR-A-301', cardUid: '01:02:03:04', tappedAt: '2026-10-07T10:00:05',
+  outcome: 'ATTENDANCE', tone: 'success', messageKey: 'tap.attendanceTaken', messageParams: { course: 'Aplicaciones Web' },
+  displayMessage: 'Asistencia tomada · Aplicaciones Web', source: 'READER', buffered: false, ...over,
+});
+
+describe('Reader (desde la API)', () => {
+  const readers = new ReaderAssembler();
+
+  it('habilita solo las acciones que devuelve el backend', () => {
+    const r = readers.toEntityFromResource(readerResource());
+    expect(r.can('DEACTIVATE')).toBe(true);
+    expect(r.can('ACTIVATE')).toBe(false);
+    expect(readers.toEntityFromResource(readerResource({ availableActions: null })).availableActions()).toEqual([]);
   });
 
-describe('Reader', () => {
-  it('valida el formato del ID RDR-X-000', () => {
-    expect(Reader.isValidId('RDR-A-304')).toBe(true);
-    expect(Reader.isValidId('RDR-AB-304')).toBe(false);
-    expect(Reader.isValidId('rdr-a-304')).toBe(false);
-  });
-
-  it('solo ACTIVE o DEGRADED procesan lecturas', () => {
-    expect(reader().canProcessTaps()).toBe(true);
-    expect(reader({ status: 'DEGRADED' }).canProcessTaps()).toBe(true);
-    for (const status of ['REGISTERED', 'INACTIVE', 'OFFLINE', 'MAINTENANCE'] as const) {
-      expect(reader({ status }).canProcessTaps()).toBe(false);
-    }
-  });
-
-  it('se activa desde REGISTERED o INACTIVE y se desactiva desde ACTIVE, DEGRADED u OFFLINE', () => {
-    expect(reader({ status: 'REGISTERED' }).canBeActivated()).toBe(true);
-    expect(reader({ status: 'MAINTENANCE' }).canBeActivated()).toBe(false);
-    expect(reader({ status: 'OFFLINE' }).canBeDeactivated()).toBe(true);
-    expect(reader({ status: 'INACTIVE' }).canBeDeactivated()).toBe(false);
-  });
-
-  it('al activarse registra comunicación en ese instante', () => {
-    const activated = reader({ status: 'REGISTERED', lastSeenAt: null }).apply('ACTIVATE', '2026-10-07T10:00:00');
-    expect(activated.status).toBe('ACTIVE');
-    expect(activated.lastSeenAt).toBe('2026-10-07T10:00:00');
-  });
-
-  it('pierde conexión si pasan más de 3 heartbeats sin comunicarse', () => {
-    const r = reader({ lastSeenAt: '2026-10-07T09:47:00' }); // heartbeat 60 s → tolerancia 180 s
-    expect(r.hasLostConnection('2026-10-07T09:50:00')).toBe(false);
-    expect(r.hasLostConnection('2026-10-07T09:50:01')).toBe(true);
-    expect(reader({ status: 'INACTIVE', lastSeenAt: '2026-10-01T00:00:00' }).hasLostConnection('2026-10-07T09:50:00')).toBe(false);
-  });
-
-  it('un heartbeat devuelve a ACTIVE a un lector OFFLINE', () => {
-    const r = reader({ status: 'OFFLINE' }).heartbeat('2026-10-07T10:00:00');
-    expect(r.status).toBe('ACTIVE');
-    expect(r.lastSeenAt).toBe('2026-10-07T10:00:00');
+  it('indica si está en servicio para el LED y los avisos', () => {
+    expect(readers.toEntityFromResource(readerResource({ status: 'DEGRADED' })).isInService()).toBe(true);
+    expect(readers.toEntityFromResource(readerResource({ status: 'OFFLINE' })).isInService()).toBe(false);
   });
 });
 
-describe('validateConfiguration', () => {
-  const ok = { readerMode: 'ACCESS_CONTROL' as const, communicationInterval: 30, heartbeatInterval: 60, firmwareVersion: '2.4.1' };
+describe('CardTapEvent (desde la API)', () => {
+  const taps = new CardTapEventAssembler();
 
-  it('acepta una configuración válida', () => {
-    expect(validateConfiguration(ok)).toEqual([]);
+  it('normaliza el cursor y los campos opcionales', () => {
+    const e = taps.toEntityFromResource(tapResource({ messageParams: undefined as never, buffered: undefined }));
+    expect(e.cursor).toBe('246');
+    expect(e.messageParams).toBeNull();
+    expect(e.buffered).toBe(false);
   });
 
-  it('exige intervalos > 0, heartbeat ≥ comunicación y firmware x.y.z', () => {
-    expect(validateConfiguration({ ...ok, communicationInterval: 0 })).toContain('COMMUNICATION_INTERVAL_INVALID');
-    expect(validateConfiguration({ ...ok, heartbeatInterval: 20 })).toContain('HEARTBEAT_LOWER_THAN_COMMUNICATION');
-    expect(validateConfiguration({ ...ok, firmwareVersion: '2.4' })).toContain('FIRMWARE_FORMAT');
+  it('pinta la pantalla con el tone del backend, o según el resultado si no viene', () => {
+    expect(taps.toEntityFromResource(tapResource()).displayTone()).toBe('success');
+    expect(taps.toEntityFromResource(tapResource({ outcome: 'REJECTED', tone: null })).displayTone()).toBe('error');
+    expect(taps.toEntityFromResource(tapResource({ outcome: 'ACCESS', tone: null })).displayTone()).toBe('success');
+  });
+
+  it('una lectura PENDING se muestra como pendiente', () => {
+    const e = taps.toEntityFromResource(tapResource({ outcome: 'PENDING', tone: null }));
+    expect(e.isPending()).toBe(true);
+    expect(e.displayTone()).toBe('pending');
+  });
+
+  it('conserva la marca de lectura guardada sin conexión (Wokwi)', () => {
+    expect(taps.toEntityFromResource(tapResource({ buffered: true })).buffered).toBe(true);
+  });
+});
+
+describe('readerFieldErrors', () => {
+  const problem = (status: number, body: unknown) => toApiProblem(new HttpErrorResponse({ status, error: body }));
+
+  it('pinta en sus campos los errors[] de READER_CONFIGURATION_INVALID', () => {
+    expect(readerFieldErrors(problem(400, { code: 'READER_CONFIGURATION_INVALID', errors: ['FIRMWARE_FORMAT', 'HEARTBEAT_LOWER_THAN_COMMUNICATION'] })))
+      .toEqual(['FIRMWARE_FORMAT', 'HEARTBEAT_LOWER_THAN_COMMUNICATION']);
+  });
+
+  it('traduce el ID inválido o repetido al campo ID', () => {
+    expect(readerFieldErrors(problem(400, { code: 'READER_ID_INVALID' }))).toEqual(['ID_FORMAT']);
+    expect(readerFieldErrors(problem(409, { code: 'READER_ID_TAKEN' }))).toEqual(['ID_TAKEN']);
+  });
+
+  it('traduce los fields de VALIDATION_FAILED, también los anidados en configuration', () => {
+    expect(readerFieldErrors(problem(400, {
+      code: 'VALIDATION_FAILED',
+      fields: [{ field: 'name', message: 'must not be blank' }, { field: 'configuration.readerMode', message: 'must not be null' }],
+    }))).toEqual(['NAME_REQUIRED', 'MODE_REQUIRED']);
+  });
+
+  it('otros errores van al mensaje general', () => {
+    expect(readerFieldErrors(problem(404, { code: 'SPACE_NOT_FOUND' }))).toEqual([]);
   });
 });
