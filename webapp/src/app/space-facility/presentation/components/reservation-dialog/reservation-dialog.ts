@@ -63,10 +63,10 @@ export interface ReservationDialogData {
         @if (searching()) {
           <mat-spinner matSuffix diameter="18" />
         }
+        @if (holder(); as h) {
+          <mat-hint class="picked"><mat-icon>check_circle</mat-icon>{{ 'roles.' + h.role | translate }} · {{ h.code }}</mat-hint>
+        }
       </mat-form-field>
-      @if (holder(); as h) {
-        <p class="picked"><mat-icon>check_circle</mat-icon>{{ h.fullName }} · {{ h.code }}</p>
-      }
       <mat-form-field class="full">
         <mat-label>{{ 'reservations.fields.space' | translate }}</mat-label>
         <mat-select [ngModel]="spaceId()" (ngModelChange)="spaceId.set($event)">
@@ -103,15 +103,16 @@ export interface ReservationDialogData {
     .head h2 { padding: 0; margin: 0; font-family: var(--tp-font-title); font-size: 20px; font-weight: 600; }
     .head p { margin: 2px 0 0; color: var(--tp-muted); font-size: 13px; }
     .icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tp-brand-light); color: var(--tp-cyan-text); flex: none; }
+    mat-dialog-content { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
     .full { width: 100%; }
     .slot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .slot mat-form-field { width: 100%; }
     .opt { display: flex; flex-direction: column; line-height: 1.3; }
     .opt small { color: var(--tp-muted); font-size: 12px; }
-    .picked { display: flex; align-items: center; gap: 6px; margin: -8px 0 12px; font-size: 13px; color: var(--tp-success); }
+    .picked { display: inline-flex; align-items: center; gap: 4px; color: var(--tp-success); }
     .picked mat-icon, .hint mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
     .hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 12px; color: var(--tp-muted); line-height: 1.4; }
-    .banner { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: 8px; background: var(--tp-error-bg); color: #b91c1c; font-size: 13px; font-weight: 500; margin: 8px 0; }
+    .banner { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: 8px; background: var(--tp-error-bg); color: #b91c1c; font-size: 13px; font-weight: 500; margin: 0; }
     mat-spinner { display: inline-block; margin-right: 8px; }
     @media (max-width: 560px) { .slot { grid-template-columns: 1fr; } }
   `,
