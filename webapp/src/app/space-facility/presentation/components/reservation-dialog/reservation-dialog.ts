@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CredentialsStore } from '../../../../credentials/application/credentials.store';
 import { CardHolder } from '../../../../credentials/domain/model/card-holder.entity';
 import { errorMessageKey } from '../../../../shared/infrastructure/api-error';
@@ -70,10 +70,15 @@ export interface ReservationDialogData {
       <mat-form-field class="full">
         <mat-label>{{ 'reservations.fields.space' | translate }}</mat-label>
         <mat-select [ngModel]="spaceId()" (ngModelChange)="spaceId.set($event)">
-          @for (s of sortedSpaces(); track s.id) {
-            <mat-option [value]="s.id">{{ s.code }} · {{ s.name }}{{ s.requiresReservation() ? '' : ' · ' + ('spaces.policies.' + s.accessPolicy | translate) }}</mat-option>
+          @for (s of reservableSpaces(); track s.id) {
+            <mat-option [value]="s.id">{{ s.code }} · {{ s.name }}</mat-option>
           }
         </mat-select>
+        @if (selectedSpace(); as s) {
+          <mat-hint>{{ 'reservations.create.allowedRoles' | translate }}: {{ rolesOf(s) }}</mat-hint>
+        } @else {
+          <mat-hint>{{ 'reservations.create.onlyReservable' | translate }}</mat-hint>
+        }
       </mat-form-field>
       <div class="slot">
         <mat-form-field>
@@ -122,6 +127,7 @@ export class ReservationDialog {
   private readonly ref = inject<MatDialogRef<ReservationDialog, Reservation>>(MatDialogRef);
   private readonly reservations = inject(ReservationsService);
   private readonly credentials = inject(CredentialsStore);
+  private readonly translate = inject(TranslateService);
 
   protected readonly query = signal('');
   protected readonly options = signal<CardHolder[]>([]);
@@ -133,10 +139,18 @@ export class ReservationDialog {
   protected readonly busy = signal(false);
   protected readonly banner = signal<string | null>(null);
 
-  /** Los espacios con política de reserva, primero. */
-  protected readonly sortedSpaces = computed(() =>
-    [...this.data.spaces].sort((a, b) => Number(b.requiresReservation()) - Number(a.requiresReservation()) || a.code.localeCompare(b.code)),
+  /**
+   * Solo los espacios con política "Requiere reserva": el backend rechaza los demás (`SPACE_NOT_RESERVABLE`).
+   * Qué roles admite cada uno lo dice la API (`allowedRoles`) y lo valida el backend al reservar.
+   */
+  protected readonly reservableSpaces = computed(() =>
+    this.data.spaces.filter((s) => s.requiresReservation()).sort((a, b) => a.code.localeCompare(b.code)),
   );
+  protected readonly selectedSpace = computed(() => this.reservableSpaces().find((s) => s.id === this.spaceId()) ?? null);
+
+  protected rolesOf(space: Space): string {
+    return space.allowedRoles.map((r) => this.translate.instant(`roles.${r}`)).join(', ') || '—';
+  }
 
   constructor() {
     toObservable(this.query)

@@ -493,11 +493,11 @@
     },
     "recent": {
       "title": "Actividad reciente",
-      "subtitle": "Últimas lecturas de asistencia, accesos y jornadas en la sede",
+      "subtitle": "Últimas lecturas NFC del campus (simulador y lectores), con el resultado que dio el backend.",
       "link": "Ver historial",
       "time": "Hora",
-      "event": "Evento",
-      "location": "Ubicación",
+      "event": "Titular / tarjeta",
+      "location": "Lector",
       "outcome": "Resultado"
     },
     "attendance": {
@@ -573,6 +573,15 @@
     },
     "errors": {
       "BOTH_DATES": "Completa ambas fechas o deja las dos vacías."
+    },
+    "csv": {
+      "title": "Reporte TarjePAFI",
+      "records": "Registros analizados",
+      "byDay": "Detalle por día (solo días con actividad)",
+      "readings": "Lecturas NFC",
+      "attendance": "Asistencia de estudiantes (%)",
+      "total": "Total del periodo",
+      "note": "Asistencia (%) = estudiantes presentes o tarde sobre las asistencias resueltas. Accesos = intentos de entrada a espacios. Datos calculados por el backend con la hora del campus."
     }
   },
   "tap": {
@@ -1019,9 +1028,9 @@
     "INVALID_ROLE": "Uno de los roles no es válido.",
     "INVALID_SPACE_STATUS": "El estado del espacio no es válido.",
     "INVALID_TIME_SLOT": "Completa el horario; el fin debe ser posterior al inicio.",
-    "SPACE_NOT_RESERVABLE": "Este espacio no admite reservas (o está en mantenimiento).",
+    "SPACE_NOT_RESERVABLE": "Este espacio no se puede reservar: su política no es \"Con reserva\" o está en mantenimiento.",
     "HOLDER_WITHOUT_ACTIVE_CREDENTIAL": "El titular no tiene una tarjeta activa.",
-    "ROLE_NOT_ALLOWED": "El espacio no admite el rol de este titular.",
+    "ROLE_NOT_ALLOWED": "El espacio no admite el rol de este titular (revisa los roles que admite).",
     "SLOT_NOT_IN_FUTURE": "El horario debe ser posterior a la hora actual del campus.",
     "RESERVATION_OVERLAP": "Ese horario se cruza con otra reserva.",
     "INVALID_RESERVATION_STATE": "Solo se puede cancelar una reserva confirmada.",
@@ -1098,7 +1107,9 @@
       "subtitle": "Reserva un horario para un titular.",
       "holderPlaceholder": "Busca por nombre o código",
       "submit": "Reservar",
-      "done": "Reserva {{code}} confirmada."
+      "done": "Reserva {{code}} confirmada.",
+      "allowedRoles": "Admite",
+      "onlyReservable": "Solo aparecen los espacios con política \"Con reserva\"."
     },
     "detail": {
       "open": "Detalle"

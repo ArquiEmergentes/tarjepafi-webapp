@@ -124,7 +124,9 @@ const CODE_FIELD: Record<string, Field> = {
     .head h2 { padding: 0; margin: 0; font-family: var(--tp-font-title); font-size: 20px; font-weight: 600; }
     .head p { margin: 2px 0 0; color: var(--tp-muted); font-size: 13px; }
     .icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tp-brand-light); color: var(--tp-cyan-text); flex: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; padding-top: 8px; }
+    mat-dialog-content { padding-top: 12px; }
+    /* Los campos no reservan espacio para el texto de ayuda (subscriptSizing: dynamic): la separación va en el gap. */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
     mat-form-field, .full { width: 100%; }
     .label { margin: 16px 0 4px; font-size: 12px; font-weight: 500; color: var(--tp-muted); }
     .roles { display: flex; gap: 16px; flex-wrap: wrap; }
