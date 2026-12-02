@@ -1,0 +1,146 @@
+<section class="tp-page">
+  <tp-page-header [title]="'workShifts.title' | translate" [subtitle]="'workShifts.subtitle' | translate" />
+
+  <div class="filters">
+    <mat-form-field class="f-select">
+      <mat-label>{{ 'workShifts.fields.holder' | translate }}</mat-label>
+      <mat-select [value]="holderId()" (valueChange)="holderId.set($event)">
+        <mat-option value="ALL">{{ 'common.all' | translate }}</mat-option>
+        @for (h of staff(); track h.id) {
+          <mat-option [value]="h.id">{{ h.fullName }} · {{ h.code }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="f-select">
+      <mat-label>{{ 'workShifts.fields.status' | translate }}</mat-label>
+      <mat-select [value]="status()" (valueChange)="status.set($event)">
+        <mat-option value="ALL">{{ 'common.allFem' | translate }}</mat-option>
+        <mat-option value="OPEN">{{ 'status.shift.OPEN' | translate }}</mat-option>
+        <mat-option value="CLOSED">{{ 'status.shift.CLOSED' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="f-date">
+      <mat-label>{{ 'workShifts.fields.date' | translate }}</mat-label>
+      <input matInput type="date" [ngModel]="date()" (ngModelChange)="date.set($event)" />
+      @if (date()) {
+        <button matSuffix mat-icon-button type="button" (click)="date.set('')" [attr.aria-label]="'common.clear' | translate"><mat-icon>close</mat-icon></button>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (loading() && shifts().length === 0) {
+    <tp-skeleton variant="cards" [count]="3" />
+    <tp-skeleton variant="table" [count]="5" />
+  } @else if (failed()) {
+    <div class="tp-card">
+      <tp-empty-state icon="cloud_off" tone="error" [title]="'common.loadErrorTitle' | translate" [message]="failedKey() | translate">
+        <button mat-flat-button type="button" (click)="loadShifts()"><mat-icon>refresh</mat-icon>{{ 'common.retry' | translate }}</button>
+        @if (date()) {
+          <button mat-stroked-button type="button" (click)="date.set('')">{{ 'workShifts.clearDate' | translate }}</button>
+        }
+      </tp-empty-state>
+    </div>
+  } @else {
+    <div class="kpis">
+      <tp-kpi-card [label]="'workShifts.kpis.shifts' | translate" [value]="shifts().length" icon="badge" tone="brand" />
+      <tp-kpi-card [label]="'workShifts.kpis.open' | translate" [value]="openCount()" icon="login" tone="success" [caption]="'workShifts.kpis.openCaption' | translate" />
+      <tp-kpi-card [label]="'workShifts.kpis.worked' | translate" [value]="workedTotal()" icon="timer" tone="brand" [caption]="'workShifts.kpis.workedCaption' | translate" />
+    </div>
+
+    <article class="tp-card table-card">
+      <header class="table-head">
+        <div>
+          <h3>{{ 'workShifts.tableTitle' | translate }}</h3>
+          <p class="tp-muted">{{ 'workShifts.tableSubtitle' | translate }}</p>
+        </div>
+      </header>
+      @if (shifts().length === 0) {
+        <tp-empty-state icon="badge" [title]="'workShifts.emptyTitle' | translate" [message]="'workShifts.emptyMessage' | translate" />
+      } @else {
+        <div class="tp-table-wrap">
+          <table class="tp-table">
+            <thead>
+              <tr>
+                <th>{{ 'workShifts.fields.holder' | translate }}</th>
+                <th>{{ 'workShifts.fields.date' | translate }}</th>
+                <th>{{ 'workShifts.columns.entry' | translate }}</th>
+                <th>{{ 'workShifts.columns.exit' | translate }}</th>
+                <th>{{ 'workShifts.columns.worked' | translate }}</th>
+                <th>{{ 'workShifts.fields.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of shifts(); track s.id) {
+                <tr>
+                  <td><span class="stack"><strong>{{ holderName(s.cardHolderId) }}</strong><small>{{ holderCode(s.cardHolderId) }}</small></span></td>
+                  <td class="nowrap">{{ toDate(s.date + 'T00:00:00') | date: 'EEE d MMM' : 'UTC' : lang.locale() }}</td>
+                  <td class="mono">{{ toDate(s.entryAt) | date: 'HH:mm' : 'UTC' }}</td>
+                  <td class="mono">{{ s.exitAt ? (toDate(s.exitAt) | date: 'HH:mm' : 'UTC') : '—' }}</td>
+                  <td class="nowrap">{{ duration(s.workedMinutes) }}</td>
+                  <td><tp-status-badge kind="shift" [status]="s.status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  }
+
+  <!-- Presencias en el campus -->
+  <article class="tp-card table-card">
+    <header class="table-head">
+      <div>
+        <h3>{{ 'workShifts.presences.title' | translate }}</h3>
+        <p class="tp-muted">{{ selectedHolder() ? selectedHolder()!.fullName : ('workShifts.presences.pickHolder' | translate) }}</p>
+      </div>
+      @if (selectedHolder()) {
+        <div class="filters">
+          <mat-form-field class="f-date">
+            <mat-label>{{ 'reservations.fields.from' | translate }}</mat-label>
+            <input matInput type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+          </mat-form-field>
+          <mat-form-field class="f-date">
+            <mat-label>{{ 'reservations.fields.to' | translate }}</mat-label>
+            <input matInput type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+          </mat-form-field>
+        </div>
+      }
+    </header>
+    @if (!selectedHolder()) {
+      <tp-empty-state icon="person_search" [title]="'workShifts.presences.pickTitle' | translate" [message]="'workShifts.presences.pickHolder' | translate" />
+    } @else if (presencesLoading()) {
+      <tp-skeleton variant="table" [count]="3" />
+    } @else if (presencesError(); as key) {
+      <tp-empty-state icon="error" tone="error" [title]="'common.loadErrorTitle' | translate" [message]="key | translate" />
+    } @else if (presences(); as p) {
+      <p class="info total"><mat-icon>timer</mat-icon><span>{{ 'workShifts.presences.total' | translate: { total: duration(p.totalMinutes) } }}</span></p>
+      @if (p.items.length === 0) {
+        <tp-empty-state icon="door_open" [title]="'workShifts.presences.emptyTitle' | translate" [message]="'workShifts.presences.emptyMessage' | translate" />
+      } @else {
+        <div class="tp-table-wrap">
+          <table class="tp-table">
+            <thead>
+              <tr>
+                <th>{{ 'workShifts.columns.entry' | translate }}</th>
+                <th>{{ 'workShifts.columns.exit' | translate }}</th>
+                <th>{{ 'workShifts.columns.duration' | translate }}</th>
+                <th>{{ 'workShifts.fields.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of p.items; track item.entryAt) {
+                <tr>
+                  <td class="nowrap">{{ toDate(item.entryAt) | date: 'EEE d MMM · HH:mm' : 'UTC' : lang.locale() }}</td>
+                  <td class="nowrap">{{ item.exitAt ? (toDate(item.exitAt) | date: 'EEE d MMM · HH:mm' : 'UTC' : lang.locale()) : ('workShifts.presences.inside' | translate) }}</td>
+                  <td>{{ duration(item.durationMinutes) }}</td>
+                  <td><tp-status-badge kind="shift" [status]="item.status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </article>
+</section>

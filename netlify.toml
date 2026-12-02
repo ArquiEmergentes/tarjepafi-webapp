@@ -1,0 +1,14 @@
+# Despliegue de la web en Netlify. La app Angular vive en webapp/.
+[build]
+  base = "webapp"
+  command = "npm run build"
+  publish = "dist/webapp/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Las rutas las resuelve Angular: cualquier ruta sirve index.html (evita el 404 al recargar).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

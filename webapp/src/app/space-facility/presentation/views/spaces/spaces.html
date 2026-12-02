@@ -1,0 +1,117 @@
+<section class="tp-page">
+  <tp-page-header [title]="'spaces.title' | translate" [subtitle]="'spaces.subtitle' | translate">
+    <button mat-flat-button type="button" (click)="create()"><mat-icon>add</mat-icon>{{ 'spaces.create.open' | translate }}</button>
+  </tp-page-header>
+
+  @if (loading()) {
+    <tp-skeleton variant="cards" [count]="4" />
+    <tp-skeleton variant="table" [count]="8" />
+  } @else if (failed()) {
+    <div class="tp-card">
+      <tp-empty-state icon="cloud_off" tone="error" [title]="'common.loadErrorTitle' | translate" [message]="'common.loadError' | translate">
+        <button mat-flat-button type="button" (click)="load()"><mat-icon>refresh</mat-icon>{{ 'common.retry' | translate }}</button>
+      </tp-empty-state>
+    </div>
+  } @else {
+    <div class="kpis">
+      <tp-kpi-card [label]="'spaces.kpis.total' | translate" [value]="counts().total" icon="location_city" tone="brand" />
+      <tp-kpi-card [label]="'spaces.kpis.maintenance' | translate" [value]="counts().maintenance" icon="build" tone="warning" />
+      <tp-kpi-card [label]="'spaces.kpis.occupied' | translate" [value]="counts().occupied" icon="person_pin_circle" tone="brand" />
+      <tp-kpi-card [label]="'spaces.kpis.reservable' | translate" [value]="counts().reservable" icon="event_available" tone="success" />
+    </div>
+
+    <div class="filters">
+      <mat-form-field class="f-select">
+        <mat-label>{{ 'spaces.fields.type' | translate }}</mat-label>
+        <mat-select [value]="type()" (valueChange)="type.set($event)">
+          <mat-option value="ALL">{{ 'common.all' | translate }}</mat-option>
+          @for (t of types; track t) {
+            <mat-option [value]="t">{{ 'spaces.types.' + t | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="f-select">
+        <mat-label>{{ 'spaces.fields.accessPolicy' | translate }}</mat-label>
+        <mat-select [value]="policy()" (valueChange)="policy.set($event)">
+          <mat-option value="ALL">{{ 'common.allFem' | translate }}</mat-option>
+          @for (p of policies; track p) {
+            <mat-option [value]="p">{{ 'spaces.policies.' + p | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="f-search">
+        <mat-label>{{ 'common.search' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="'spaces.searchPlaceholder' | translate" />
+      </mat-form-field>
+    </div>
+
+    <article class="tp-card table-card">
+      <header class="table-head">
+        <div>
+          <h3>{{ 'spaces.tableTitle' | translate }}</h3>
+          <p class="tp-muted">{{ 'spaces.tableSubtitle' | translate: { count: filtered().length } }}</p>
+        </div>
+      </header>
+      @if (filtered().length === 0) {
+        <tp-empty-state icon="location_off" [title]="'spaces.emptyTitle' | translate" [message]="'spaces.emptyMessage' | translate">
+          @if (hasFilters()) {
+            <button mat-stroked-button type="button" (click)="clearFilters()">{{ 'common.clearFilters' | translate }}</button>
+          }
+        </tp-empty-state>
+      } @else {
+        <div class="tp-table-wrap">
+          <table class="tp-table">
+            <thead>
+              <tr>
+                <th>{{ 'spaces.columns.space' | translate }}</th>
+                <th>{{ 'spaces.fields.type' | translate }}</th>
+                <th>{{ 'spaces.columns.location' | translate }}</th>
+                <th>{{ 'spaces.fields.capacity' | translate }}</th>
+                <th>{{ 'spaces.fields.accessPolicy' | translate }}</th>
+                <th>{{ 'spaces.columns.status' | translate }}</th>
+                <th class="end">{{ 'spaces.columns.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of visible(); track s.id) {
+                <tr [class.busy]="busyId() === s.id">
+                  <td><span class="stack"><strong>{{ s.code }}</strong><small>{{ s.name }}</small></span></td>
+                  <td>{{ 'spaces.types.' + s.type | translate }}</td>
+                  <td class="nowrap">{{ s.building }} · {{ 'readers.floor' | translate: { n: s.floor } }}</td>
+                  <td>{{ s.capacity }}</td>
+                  <td>
+                    <span class="stack">
+                      <strong>{{ 'spaces.policies.' + s.accessPolicy | translate }}</strong>
+                      <span class="chips">
+                        @for (r of s.allowedRoles; track r) {
+                          <span class="chip">{{ 'roles.' + r | translate }}</span>
+                        } @empty {
+                          <small>{{ 'spaces.noRoles' | translate }}</small>
+                        }
+                      </span>
+                    </span>
+                  </td>
+                  <td><tp-status-badge kind="space" [status]="s.status" /></td>
+                  <td class="end">
+                    <button mat-icon-button type="button" [matMenuTriggerFor]="menu" [attr.aria-label]="'credentials.moreActions' | translate">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu" xPosition="before">
+                      <button mat-menu-item (click)="editPolicy(s)"><mat-icon>policy</mat-icon>{{ 'spaces.policy.open' | translate }}</button>
+                      <button mat-menu-item (click)="toggleMaintenance(s)">
+                        <mat-icon>{{ s.isInMaintenance() ? 'task_alt' : 'build' }}</mat-icon>
+                        {{ (s.isInMaintenance() ? 'spaces.maintenance.AVAILABLE.short' : 'spaces.maintenance.MAINTENANCE.short') | translate }}
+                      </button>
+                    </mat-menu>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <tp-pagination [total]="filtered().length" [pageSize]="pageSize" [(page)]="page" />
+      }
+    </article>
+  }
+</section>

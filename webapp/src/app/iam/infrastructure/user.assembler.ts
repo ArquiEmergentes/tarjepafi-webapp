@@ -1,0 +1,17 @@
+import { User } from '../domain/model/user.entity';
+import { UserResource } from './user.resource';
+
+export class UserAssembler {
+  toEntityFromResource(r: UserResource): User {
+    return new User({
+      id: r.id,
+      email: r.email,
+      role: r.role,
+      status: r.status,
+      cardHolderId: r.cardHolderId ?? null,
+      fullName: r.fullName,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+    });
+  }
+}
